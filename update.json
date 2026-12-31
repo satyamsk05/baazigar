@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.5",
+  "versionCode": 7,
+  "versionName": "1.0.6",
   "title": "Update available",
-  "message": "Removed top-right 3-dot button for a cleaner header",
+  "message": "Fixed APK signing key so future in-app updates install cleanly without conflicts",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }
