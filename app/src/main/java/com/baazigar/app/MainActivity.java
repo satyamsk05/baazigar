@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
@@ -96,11 +97,12 @@ public class MainActivity extends AppCompatActivity {
     private void setupHomeContent() {
         binding.btnMenu.setOnClickListener(v -> binding.drawerLayout.openDrawer(GravityCompat.START));
         binding.pillWallet.setOnClickListener(v -> openWallet());
+        binding.btnMore.setOnClickListener(this::showMoreMenu);
 
         binding.cardHeroMatka.setOnClickListener(v -> openMarkets());
         binding.btnPlayNow.setOnClickListener(v -> openMarkets());
 
-        binding.actionAddCash.setOnClickListener(v -> openWallet());
+        binding.actionAddCash.setOnClickListener(v -> startActivity(new Intent(this, RechargeActivity.class)));
         binding.actionWithdraw.setOnClickListener(v -> startActivity(new Intent(this, WithdrawActivity.class)));
         binding.actionRefer.setOnClickListener(v -> startActivity(new Intent(this, ShareActivity.class)));
         binding.actionSupport.setOnClickListener(v -> SupportSheetHelper.show(this, binding.mainContent));
@@ -206,6 +208,10 @@ public class MainActivity extends AppCompatActivity {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
             startActivity(new Intent(this, ChartActivity.class));
         });
+        binding.drawerContent.menuCheckUpdate.setOnClickListener(v -> {
+            binding.drawerLayout.closeDrawer(GravityCompat.START);
+            runUpdateCheck(true);
+        });
 
         binding.drawerContent.btnLangEn.setOnClickListener(v -> applyLanguage(false));
         binding.drawerContent.btnLangHi.setOnClickListener(v -> applyLanguage(true));
@@ -276,6 +282,26 @@ public class MainActivity extends AppCompatActivity {
             }
             return false;
         });
+    }
+
+    private void showMoreMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenuInflater().inflate(R.menu.home_more_menu, popup.getMenu());
+        popup.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.menu_recharge) {
+                startActivity(new Intent(this, RechargeActivity.class));
+                return true;
+            } else if (id == R.id.menu_check_update) {
+                runUpdateCheck(true);
+                return true;
+            } else if (id == R.id.menu_support) {
+                SupportSheetHelper.show(this, binding.mainContent);
+                return true;
+            }
+            return false;
+        });
+        popup.show();
     }
 
     private void openWallet() {

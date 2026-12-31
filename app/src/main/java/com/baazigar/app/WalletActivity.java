@@ -56,7 +56,7 @@ public class WalletActivity extends AppCompatActivity {
         });
 
         binding.btnBack.setOnClickListener(v -> finish());
-        binding.btnAddCash.setOnClickListener(v -> showAmountDialog(true));
+        binding.btnAddCash.setOnClickListener(v -> startActivity(new Intent(this, RechargeActivity.class)));
         binding.btnWithdraw.setOnClickListener(v -> startActivity(new Intent(this, WithdrawActivity.class)));
         binding.btnSeeAllTxns.setOnClickListener(v ->
                 Snackbar.make(binding.root, "Showing all demo transactions", Snackbar.LENGTH_SHORT).show()

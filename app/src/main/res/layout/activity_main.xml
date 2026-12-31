@@ -118,6 +118,25 @@
                 </FrameLayout>
             </LinearLayout>
 
+            <!-- 3-dot Overflow Menu Button -->
+            <FrameLayout
+                android:id="@+id/btnMore"
+                android:layout_width="40dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_pill_white"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/check_for_updates"
+                    android:src="@drawable/ic_more_vert" />
+            </FrameLayout>
+
         </LinearLayout>
 
         <!-- Scrollable Body -->

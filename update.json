@@ -1,8 +1,8 @@
 {
-  "versionCode": 3,
-  "versionName": "1.0.2",
+  "versionCode": 4,
+  "versionName": "1.0.3",
   "title": "Update available",
-  "message": "Stock M3 upgrade: Withdraw Cash, Chart, My Match, Share App & Contact Support sheet",
+  "message": "Added 3-dot menu with Check for updates & Calculator-style Recharge Wallet screen",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }

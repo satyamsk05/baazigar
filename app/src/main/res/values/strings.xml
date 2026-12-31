@@ -111,6 +111,11 @@
     <string name="live_results_title">Live Results</string>
     <string name="result_soon">Result to be announced soon</string>
 
+    <!-- Recharge Wallet -->
+    <string name="recharge_title">Recharge Wallet</string>
+    <string name="next_label">Next</string>
+    <string name="check_for_updates">Check for updates</string>
+
     <!-- Updater -->
     <string name="update_pill_label">Update</string>
     <string name="update_default_title">Update available</string>

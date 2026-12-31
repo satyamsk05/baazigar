@@ -29,6 +29,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".RechargeActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".WithdrawActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
