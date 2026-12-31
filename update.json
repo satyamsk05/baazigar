@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
+  "versionCode": 6,
+  "versionName": "1.0.5",
   "title": "Update available",
-  "message": "Added Check for updates button in side drawer & upgraded Wallet with Quick Add Cash and filters",
+  "message": "Removed top-right 3-dot button for a cleaner header",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }
