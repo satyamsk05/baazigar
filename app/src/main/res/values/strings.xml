@@ -1,6 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Baazigar</string>
+    <string name="greeting_user">Hi, Satyam</string>
+    <string name="user_name">Satyam</string>
+    <string name="user_id_label">ID • BZ1024</string>
+    <string name="wallet_label">Wallet</string>
+    <string name="wallet_amount_zero">₹0</string>
+    <string name="search_games_hint">Search games</string>
+    <string name="live_badge">LIVE</string>
+    <string name="live_pill">Live</string>
+    <string name="hero_title">Matka</string>
+    <string name="hero_subtitle">Markets &amp; results</string>
+    <string name="play_now">Play now</string>
+    <string name="action_add_cash">Add cash</string>
+    <string name="action_withdraw">Withdraw</string>
+    <string name="action_refer">Refer</string>
+    <string name="action_support">Support</string>
+    <string name="section_browse_games">Browse games</string>
+    <string name="section_recently_played">Recently played</string>
+    <string name="clear_label">Clear</string>
+    <string name="see_all">See all</string>
+    <string name="no_recent_games">No recent games</string>
+    <string name="no_games_found">No games found</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_chart">Chart</string>
+    <string name="nav_match">Match</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_share">Share</string>
+
+    <!-- Drawer -->
+    <string name="menu_profile">Profile</string>
+    <string name="menu_disclaimer">Disclaimer</string>
+    <string name="menu_whatsapp">WhatsApp</string>
+    <string name="menu_telegram">Telegram</string>
+    <string name="menu_chart">Chart</string>
+    <string name="change_language">Language</string>
+    <string name="lang_en">English</string>
+    <string name="lang_hi">हिन्दी</string>
+    <string name="logout_label">Logout</string>
+
+    <!-- Wallet -->
+    <string name="available_balance">Available Balance</string>
+    <string name="commission_label">Commission</string>
+    <string name="bonus_label">Bonus</string>
+    <string name="recent_transactions">Recent Transactions</string>
+    <string name="demo_mode_note">Demo balance</string>
+    <string name="enter_amount_hint">Enter amount (demo)</string>
+
+    <!-- Live Results -->
+    <string name="live_results_title">Live Results</string>
+    <string name="result_soon">Result to be announced soon</string>
+
+    <!-- Updater -->
     <string name="update_pill_label">Update</string>
     <string name="update_default_title">Update available</string>
     <string name="update_now">Update</string>

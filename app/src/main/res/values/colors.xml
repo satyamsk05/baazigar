@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Stock Android / Pixel Material 3 Light Palette (Calculator feel) -->
+    <!-- Stock Android / Pixel Material 3 Light Palette -->
     <color name="md_theme_primary">#0B57D0</color>
     <color name="md_theme_on_primary">#FFFFFF</color>
     <color name="md_theme_primary_container">#D3E3FD</color>
@@ -20,9 +20,32 @@
     <color name="md_theme_on_background">#1F1F1F</color>
     <color name="md_theme_surface">#EFF3FA</color>
     <color name="md_theme_surface_card">#FFFFFF</color>
+    <color name="md_theme_surface_container">#E7ECF5</color>
     <color name="md_theme_on_surface">#1F1F1F</color>
     <color name="md_theme_on_surface_variant">#444746</color>
     <color name="md_theme_outline_variant">#D3DAE6</color>
+
+    <!-- Pastel M3 Accents -->
+    <color name="tone_lavender_bg">#ECE6FF</color>
+    <color name="tone_lavender_fg">#5B3FB8</color>
+    <color name="tone_peach_bg">#FFE8D9</color>
+    <color name="tone_peach_fg">#A64500</color>
+    <color name="tone_red_bg">#FCE8E6</color>
+    <color name="tone_red_fg">#B3261E</color>
+    <color name="tone_amber_bg">#FEF3C7</color>
+    <color name="tone_amber_fg">#92400E</color>
+
+    <!-- Live Status -->
+    <color name="live_dot">#146C2E</color>
+    <color name="credit_green">#146C2E</color>
+
+    <!-- Market Circle Accents -->
+    <color name="market_gali">#E91E63</color>
+    <color name="market_faridabad">#D81B60</color>
+    <color name="market_ghaziabad">#8E44AD</color>
+    <color name="market_dubai">#5E35B1</color>
+    <color name="market_ganesh">#F4B400</color>
+    <color name="market_desawar">#00897B</color>
 
     <color name="icon_bg">#0B57D0</color>
     <color name="transparent">#00000000</color>
