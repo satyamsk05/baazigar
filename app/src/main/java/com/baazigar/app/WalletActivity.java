@@ -4,11 +4,9 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -25,15 +23,21 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.baazigar.app.databinding.ActivityWalletBinding;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class WalletActivity extends AppCompatActivity {
 
+    private static final int FILTER_ALL = 0;
+    private static final int FILTER_ADDED = 1;
+    private static final int FILTER_WITHDRAWN = 2;
+
     private ActivityWalletBinding binding;
+    private final List<DemoDataStore.WalletTxn> visibleTxns = new ArrayList<>();
     private TransactionAdapter adapter;
+    private int currentFilter = FILTER_ALL;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,12 +61,19 @@ public class WalletActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnAddCash.setOnClickListener(v -> startActivity(new Intent(this, RechargeActivity.class)));
+        binding.btnCustomAmount.setOnClickListener(v -> startActivity(new Intent(this, RechargeActivity.class)));
         binding.btnWithdraw.setOnClickListener(v -> startActivity(new Intent(this, WithdrawActivity.class)));
-        binding.btnSeeAllTxns.setOnClickListener(v ->
-                Snackbar.make(binding.root, "Showing all demo transactions", Snackbar.LENGTH_SHORT).show()
-        );
 
-        adapter = new TransactionAdapter(DemoDataStore.getTransactions());
+        binding.btnQuick100.setOnClickListener(v -> quickAdd(100));
+        binding.btnQuick300.setOnClickListener(v -> quickAdd(300));
+        binding.btnQuick500.setOnClickListener(v -> quickAdd(500));
+        binding.btnQuick1000.setOnClickListener(v -> quickAdd(1000));
+
+        binding.btnFilterAll.setOnClickListener(v -> applyFilter(FILTER_ALL));
+        binding.btnFilterAdded.setOnClickListener(v -> applyFilter(FILTER_ADDED));
+        binding.btnFilterWithdrawn.setOnClickListener(v -> applyFilter(FILTER_WITHDRAWN));
+
+        adapter = new TransactionAdapter(visibleTxns);
         binding.rvTransactions.setLayoutManager(new LinearLayoutManager(this));
         binding.rvTransactions.setAdapter(adapter);
 
@@ -75,52 +86,49 @@ public class WalletActivity extends AppCompatActivity {
         refreshUi();
     }
 
+    private void quickAdd(int amount) {
+        DemoDataStore.addDemoCash(amount);
+        refreshUi();
+        Snackbar.make(binding.root, "Demo +₹" + amount + " added", Snackbar.LENGTH_SHORT).show();
+    }
+
+    private void applyFilter(int filter) {
+        currentFilter = filter;
+        int primary = ContextCompat.getColor(this, R.color.md_theme_primary);
+        int onPrimary = ContextCompat.getColor(this, R.color.md_theme_on_primary);
+        int cardBg = ContextCompat.getColor(this, R.color.md_theme_surface_card);
+        int onVariant = ContextCompat.getColor(this, R.color.md_theme_on_surface_variant);
+
+        binding.btnFilterAll.setBackgroundTintList(ColorStateList.valueOf(filter == FILTER_ALL ? primary : cardBg));
+        binding.btnFilterAll.setTextColor(filter == FILTER_ALL ? onPrimary : onVariant);
+        binding.btnFilterAdded.setBackgroundTintList(ColorStateList.valueOf(filter == FILTER_ADDED ? primary : cardBg));
+        binding.btnFilterAdded.setTextColor(filter == FILTER_ADDED ? onPrimary : onVariant);
+        binding.btnFilterWithdrawn.setBackgroundTintList(ColorStateList.valueOf(filter == FILTER_WITHDRAWN ? primary : cardBg));
+        binding.btnFilterWithdrawn.setTextColor(filter == FILTER_WITHDRAWN ? onPrimary : onVariant);
+
+        rebuildVisibleTransactions();
+    }
+
     private void refreshUi() {
         binding.tvAvailableBalance.setText("₹" + DemoDataStore.getBalance());
         binding.tvCommission.setText("₹" + DemoDataStore.getCommission());
         binding.tvBonus.setText("₹" + DemoDataStore.getBonus());
-        adapter.notifyDataSetChanged();
+        rebuildVisibleTransactions();
     }
 
-    private void showAmountDialog(boolean isAdd) {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint(R.string.enter_amount_hint);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        FrameLayout container = new FrameLayout(this);
-        container.setPadding(pad, pad / 2, pad, 0);
-        container.addView(input);
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(isAdd ? R.string.action_add_cash : R.string.action_withdraw)
-                .setView(container)
-                .setPositiveButton(isAdd ? R.string.action_add_cash : R.string.action_withdraw, (d, w) -> {
-                    String raw = input.getText().toString().trim();
-                    if (raw.isEmpty()) {
-                        return;
-                    }
-                    int amount;
-                    try {
-                        amount = Integer.parseInt(raw);
-                    } catch (NumberFormatException e) {
-                        return;
-                    }
-                    if (amount <= 0) {
-                        return;
-                    }
-                    if (isAdd) {
-                        DemoDataStore.addDemoCash(amount);
-                        refreshUi();
-                        Snackbar.make(binding.root, "Demo +₹" + amount + " added", Snackbar.LENGTH_SHORT).show();
-                    } else if (DemoDataStore.withdrawDemoCash(amount)) {
-                        refreshUi();
-                        Snackbar.make(binding.root, "Demo -₹" + amount + " withdrawn", Snackbar.LENGTH_SHORT).show();
-                    } else {
-                        Snackbar.make(binding.root, "Insufficient demo balance", Snackbar.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton(R.string.update_cancel, null)
-                .show();
+    private void rebuildVisibleTransactions() {
+        visibleTxns.clear();
+        for (DemoDataStore.WalletTxn txn : DemoDataStore.getTransactions()) {
+            if (currentFilter == FILTER_ALL
+                    || (currentFilter == FILTER_ADDED && txn.isCredit)
+                    || (currentFilter == FILTER_WITHDRAWN && !txn.isCredit)) {
+                visibleTxns.add(txn);
+            }
+        }
+        adapter.notifyDataSetChanged();
+        boolean empty = visibleTxns.isEmpty();
+        binding.tvEmptyTxns.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvTransactions.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
     private static final class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.VH> {

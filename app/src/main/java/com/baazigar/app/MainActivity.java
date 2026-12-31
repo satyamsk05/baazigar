@@ -208,7 +208,7 @@ public class MainActivity extends AppCompatActivity {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
             startActivity(new Intent(this, ChartActivity.class));
         });
-        binding.drawerContent.menuCheckUpdate.setOnClickListener(v -> {
+        binding.drawerContent.btnDrawerCheckUpdate.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
             runUpdateCheck(true);
         });

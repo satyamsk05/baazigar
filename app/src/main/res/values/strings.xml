@@ -48,6 +48,12 @@
     <string name="recent_transactions">Recent Transactions</string>
     <string name="demo_mode_note">Demo balance</string>
     <string name="enter_amount_hint">Enter amount (demo)</string>
+    <string name="quick_add_title">Add Cash</string>
+    <string name="custom_amount">Custom</string>
+    <string name="filter_all">All</string>
+    <string name="filter_added">Added</string>
+    <string name="filter_withdrawn">Withdrawn</string>
+    <string name="no_txns_yet">No transactions here yet</string>
 
     <!-- Withdraw Cash -->
     <string name="withdraw_title">Withdraw Cash</string>

@@ -1,8 +1,8 @@
 {
-  "versionCode": 4,
-  "versionName": "1.0.3",
+  "versionCode": 5,
+  "versionName": "1.0.4",
   "title": "Update available",
-  "message": "Added 3-dot menu with Check for updates & Calculator-style Recharge Wallet screen",
+  "message": "Added Check for updates button in side drawer & upgraded Wallet with Quick Add Cash and filters",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }
