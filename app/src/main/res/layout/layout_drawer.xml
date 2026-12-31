@@ -250,11 +250,11 @@
                     android:background="@drawable/bg_circle_tonal">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_chat" />
+                        android:src="@drawable/ic_whatsapp" />
                 </FrameLayout>
 
                 <TextView
@@ -299,11 +299,11 @@
                     android:background="@drawable/bg_circle_tonal">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_send" />
+                        android:src="@drawable/ic_telegram" />
                 </FrameLayout>
 
                 <TextView

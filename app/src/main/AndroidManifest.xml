@@ -29,7 +29,24 @@
             android:exported="false" />
 
         <activity
+            android:name=".WithdrawActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".MarketsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ChartActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MatchActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ShareActivity"
             android:exported="false" />
 
         <provider

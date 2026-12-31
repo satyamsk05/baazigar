@@ -1,5 +1,6 @@
 package com.baazigar.app;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -56,7 +57,7 @@ public class WalletActivity extends AppCompatActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnAddCash.setOnClickListener(v -> showAmountDialog(true));
-        binding.btnWithdraw.setOnClickListener(v -> showAmountDialog(false));
+        binding.btnWithdraw.setOnClickListener(v -> startActivity(new Intent(this, WithdrawActivity.class)));
         binding.btnSeeAllTxns.setOnClickListener(v ->
                 Snackbar.make(binding.root, "Showing all demo transactions", Snackbar.LENGTH_SHORT).show()
         );
@@ -65,6 +66,12 @@ public class WalletActivity extends AppCompatActivity {
         binding.rvTransactions.setLayoutManager(new LinearLayoutManager(this));
         binding.rvTransactions.setAdapter(adapter);
 
+        refreshUi();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         refreshUi();
     }
 

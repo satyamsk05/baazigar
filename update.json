@@ -1,8 +1,8 @@
 {
-  "versionCode": 2,
-  "versionName": "1.0.1",
+  "versionCode": 3,
+  "versionName": "1.0.2",
   "title": "Update available",
-  "message": "Stock Android Material 3 UI added: Home, Drawer, Wallet & Live Results",
+  "message": "Stock M3 upgrade: Withdraw Cash, Chart, My Match, Share App & Contact Support sheet",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }

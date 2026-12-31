@@ -49,6 +49,64 @@
     <string name="demo_mode_note">Demo balance</string>
     <string name="enter_amount_hint">Enter amount (demo)</string>
 
+    <!-- Withdraw Cash -->
+    <string name="withdraw_title">Withdraw Cash</string>
+    <string name="withdrawable_label">Withdrawable</string>
+    <string name="withdrawable_hint">You can only withdraw the winning amount.</string>
+    <string name="hint_name">Account holder name</string>
+    <string name="hint_phone">Phone number</string>
+    <string name="hint_amount">Amount (min ₹500)</string>
+    <string name="hint_bank_name">Bank name</string>
+    <string name="hint_ifsc">IFSC code</string>
+    <string name="hint_account">Account number</string>
+    <string name="hint_confirm_account">Confirm account number</string>
+    <string name="withdraw_note_hi">कृपया ध्यान दें कि विड्रॉल सुविधा प्रतिदिन सुबह 09:00 बजे से उपलब्ध होती है तथा न्यूनतम राशि ₹500 है। (Demo UI)</string>
+
+    <!-- Chart -->
+    <string name="chart_title">Chart</string>
+    <string name="holiday_pill">Holiday</string>
+    <string name="holiday_subtitle">No result announced. This day was a holiday.</string>
+
+    <!-- Match -->
+    <string name="my_match_title">My Match</string>
+    <string name="tab_matka">Matka</string>
+    <string name="tab_casino">Casino</string>
+    <string name="find_match_title">Find your match</string>
+    <string name="select_game_label">Select Game</string>
+    <string name="game_type_label">Game Type</string>
+    <string name="select_date_label">Select Date</string>
+    <string name="find_match_btn">Find Match</string>
+    <string name="your_matches_title">Your matches</string>
+    <string name="no_matches_title">No matches yet</string>
+    <string name="no_matches_subtitle">Pick a game and date above to filter</string>
+
+    <!-- Share -->
+    <string name="share_title">Share App</string>
+    <string name="invite_title">Invite friends &amp; earn</string>
+    <string name="invite_subtitle">Share your referral code and earn rewards when friends join.</string>
+    <string name="my_referrals">My Referrals</string>
+    <string name="total_commission">Total Commission</string>
+    <string name="referral_code_label">REFERRAL CODE</string>
+    <string name="referral_code_value">cf393eef</string>
+    <string name="tap_to_copy">Tap to copy</string>
+    <string name="share_via_label">SHARE VIA</string>
+    <string name="sms_label">SMS</string>
+    <string name="copy_link">Copy link</string>
+    <string name="invite_now">Invite now</string>
+    <string name="how_it_works">How it works</string>
+    <string name="step_1">Share your referral code with your friends</string>
+    <string name="step_2">Your friend joins using your code</string>
+    <string name="step_3">Earn demo rewards when they join</string>
+    <string name="trusted_title">100% Trusted Platform</string>
+    <string name="trusted_subtitle">Reach our support team anytime for help or questions about Baazigar.</string>
+    <string name="support_24x7">Support 24×7</string>
+
+    <!-- Contact Support Sheet -->
+    <string name="contact_support_title">Contact support</string>
+    <string name="contact_support_subtitle">Choose how you would like to reach us</string>
+    <string name="whatsapp_desc">Chat with us on WhatsApp</string>
+    <string name="telegram_desc">Message us on Telegram</string>
+
     <!-- Live Results -->
     <string name="live_results_title">Live Results</string>
     <string name="result_soon">Result to be announced soon</string>

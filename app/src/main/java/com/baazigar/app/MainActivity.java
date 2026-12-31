@@ -101,12 +101,9 @@ public class MainActivity extends AppCompatActivity {
         binding.btnPlayNow.setOnClickListener(v -> openMarkets());
 
         binding.actionAddCash.setOnClickListener(v -> openWallet());
-        binding.actionWithdraw.setOnClickListener(v -> openWallet());
-        binding.actionRefer.setOnClickListener(v -> shareApp());
-        binding.actionSupport.setOnClickListener(v -> showInfoDialog(
-                getString(R.string.action_support),
-                "Demo UI support panel • Baazigar v" + BuildConfig.VERSION_NAME
-        ));
+        binding.actionWithdraw.setOnClickListener(v -> startActivity(new Intent(this, WithdrawActivity.class)));
+        binding.actionRefer.setOnClickListener(v -> startActivity(new Intent(this, ShareActivity.class)));
+        binding.actionSupport.setOnClickListener(v -> SupportSheetHelper.show(this, binding.mainContent));
 
         visibleCategories.addAll(allCategories);
         visibleRecent.addAll(DemoDataStore.getRecentGames());
@@ -199,15 +196,15 @@ public class MainActivity extends AppCompatActivity {
         });
         binding.drawerContent.menuWhatsApp.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
-            Snackbar.make(binding.mainContent, "WhatsApp link placeholder", Snackbar.LENGTH_SHORT).show();
+            SupportSheetHelper.show(this, binding.mainContent);
         });
         binding.drawerContent.menuTelegram.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
-            Snackbar.make(binding.mainContent, "Telegram link placeholder", Snackbar.LENGTH_SHORT).show();
+            SupportSheetHelper.show(this, binding.mainContent);
         });
         binding.drawerContent.menuChart.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
-            openMarkets();
+            startActivity(new Intent(this, ChartActivity.class));
         });
 
         binding.drawerContent.btnLangEn.setOnClickListener(v -> applyLanguage(false));
@@ -265,16 +262,16 @@ public class MainActivity extends AppCompatActivity {
             if (id == R.id.nav_home) {
                 return true;
             } else if (id == R.id.nav_chart) {
-                openMarkets();
+                startActivity(new Intent(this, ChartActivity.class));
                 return false;
             } else if (id == R.id.nav_match) {
-                Snackbar.make(binding.mainContent, "Matches coming soon", Snackbar.LENGTH_SHORT).show();
+                startActivity(new Intent(this, MatchActivity.class));
                 return false;
             } else if (id == R.id.nav_chat) {
-                showInfoDialog(getString(R.string.nav_chat), "Support chat placeholder.");
+                SupportSheetHelper.show(this, binding.mainContent);
                 return false;
             } else if (id == R.id.nav_share) {
-                shareApp();
+                startActivity(new Intent(this, ShareActivity.class));
                 return false;
             }
             return false;
