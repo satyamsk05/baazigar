@@ -1,0 +1,64 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def updateFile = rootProject.file('update.json')
+def appVersionCode = 1
+def appVersionName = "1.0.0"
+
+if (updateFile.exists()) {
+    def updateConfig = new JsonSlurper().parse(updateFile)
+    if (updateConfig.versionCode != null) {
+        appVersionCode = updateConfig.versionCode as Integer
+    }
+    if (updateConfig.versionName != null) {
+        appVersionName = updateConfig.versionName as String
+    }
+}
+
+android {
+    namespace 'com.baazigar.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.baazigar.app"
+        minSdk 24
+        targetSdk 35
+        versionCode appVersionCode
+        versionName appVersionName
+
+        buildConfigField "String", "UPDATE_JSON_URL", "\"https://raw.githubusercontent.com/satyamsk05/baazigar/main/update.json\""
+        buildConfigField "String", "RELEASES_FALLBACK_URL", "\"https://api.github.com/repos/satyamsk05/baazigar/releases/latest\""
+        buildConfigField "String", "REPO_RELEASES_WEB_URL", "\"https://github.com/satyamsk05/baazigar/releases/latest\""
+    }
+
+    buildFeatures {
+        buildConfig true
+        viewBinding true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
+}

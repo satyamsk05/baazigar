@@ -1,0 +1,8 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "title": "Update available",
+  "message": "Initial release",
+  "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
+  "forceUpdate": false
+}
