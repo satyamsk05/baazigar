@@ -54,19 +54,21 @@
     <string name="commission_label">Commission</string>
     <string name="bonus_label">Bonus</string>
     <string name="recent_transactions">Recent Transactions</string>
-    <string name="demo_mode_note">Demo balance</string>
+    <string name="demo_mode_note">DEMO - no real money</string>
     <string name="enter_amount_hint">Enter amount (demo)</string>
     <string name="quick_add_title">Add Cash</string>
     <string name="custom_amount">Custom</string>
     <string name="filter_all">All</string>
     <string name="filter_added">Added</string>
+    <string name="filter_entries">Entries</string>
     <string name="filter_withdrawn">Withdrawn</string>
     <string name="no_txns_yet">No transactions here yet</string>
 
     <!-- Withdraw Cash -->
     <string name="withdraw_title">Withdraw Cash</string>
     <string name="withdrawable_label">Withdrawable</string>
-    <string name="withdrawable_hint">You can only withdraw the winning amount.</string>
+    <string name="withdrawable_hint">Demo only — deducts play-money balance. No real bank transfer.</string>
+    <string name="withdraw_demo_note">DEMO - no real money. Bank details are dummy placeholders and are never saved or sent.</string>
     <string name="hint_name">Account holder name</string>
     <string name="hint_phone">Phone number</string>
     <string name="hint_amount">Amount (min ₹500)</string>
@@ -147,6 +149,13 @@
     <!-- Recharge Wallet -->
     <string name="recharge_title">Recharge Wallet</string>
     <string name="next_label">Next</string>
+    <string name="add_demo_cta">Add demo %1$s</string>
+    <string name="market_closed_label">Closed</string>
+    <string name="market_closed_toast">This demo market is closed for today.</string>
+    <string name="today_label">TODAY</string>
+    <string name="all_games_label">All Games</string>
+    <string name="all_types_label">All Types</string>
+    <string name="all_dates_label">All Dates</string>
     <string name="check_for_updates">Check for updates</string>
 
     <!-- Updater -->

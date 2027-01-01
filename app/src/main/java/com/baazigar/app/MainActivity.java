@@ -35,12 +35,10 @@ public class MainActivity extends AppCompatActivity {
     private GitHubUpdateManager updateManager;
     private long lastCheckTimestamp = 0L;
 
-    private HomeFragment homeFragment;
-    private ChartFragment chartFragment;
-    private MatchFragment matchFragment;
     private WindowInsetsControllerCompat insetsController;
     private boolean isNightMode = false;
     private float slotWidthPx = 0f;
+    private int currentTopInset = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,20 +57,37 @@ public class MainActivity extends AppCompatActivity {
         insetsController.setAppearanceLightStatusBars(false); // scenic sky header on Home
         insetsController.setAppearanceLightNavigationBars(!isNightMode);
 
-        homeFragment = new HomeFragment();
-        chartFragment = new ChartFragment();
-        matchFragment = new MatchFragment();
-
         ViewCompat.setOnApplyWindowInsetsListener(binding.mainContent, (view, windowInsets) -> {
             Insets sys = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            homeFragment.applyTopInset(sys.top);
-            chartFragment.applyTopInset(sys.top);
-            matchFragment.applyTopInset(sys.top);
+            currentTopInset = sys.top;
+            applyTopInsetToActiveFragments();
             binding.bottomNav25d.navDockWrapper.setPadding(
                     (int) (24 * d), (int) (8 * d), (int) (24 * d), sys.bottom + (int) (14 * d));
             return windowInsets;
         });
+
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentViewCreated(
+                            @NonNull androidx.fragment.app.FragmentManager fm,
+                            @NonNull Fragment f,
+                            @NonNull View v,
+                            Bundle savedInstanceState
+                    ) {
+                        if (f instanceof HomeFragment) {
+                            ((HomeFragment) f).applyTopInset(currentTopInset);
+                            ((HomeFragment) f).applyLanguage(DemoDataStore.isHindi());
+                        } else if (f instanceof ChartFragment) {
+                            ((ChartFragment) f).applyTopInset(currentTopInset);
+                        } else if (f instanceof MatchFragment) {
+                            ((MatchFragment) f).applyTopInset(currentTopInset);
+                        }
+                    }
+                },
+                false
+        );
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.drawerContent.drawerRoot, (view, windowInsets) -> {
             Insets sys = windowInsets.getInsets(
@@ -94,9 +109,9 @@ public class MainActivity extends AppCompatActivity {
         binding.mainPager.setAdapter(new FragmentStateAdapter(this) {
             @NonNull @Override
             public Fragment createFragment(int position) {
-                if (position == 0) return homeFragment;
-                if (position == 1) return chartFragment;
-                return matchFragment;
+                if (position == 0) return new HomeFragment();
+                if (position == 1) return new ChartFragment();
+                return new MatchFragment();
             }
 
             @Override
@@ -121,12 +136,19 @@ public class MainActivity extends AppCompatActivity {
                 if (position == 0) {
                     // Scenic sky top on Home -> light status icons
                     insetsController.setAppearanceLightStatusBars(false);
-                    homeFragment.refreshData();
+                    HomeFragment hf = findHomeFragment();
+                    if (hf != null) hf.refreshData();
                 } else {
                     // Soft light/dark canvas on Chart & Match -> adaptive status icons
                     insetsController.setAppearanceLightStatusBars(!isNightMode);
-                    if (position == 1) chartFragment.refreshData();
-                    if (position == 2) matchFragment.refreshData();
+                    if (position == 1) {
+                        ChartFragment cf = findChartFragment();
+                        if (cf != null) cf.refreshData();
+                    }
+                    if (position == 2) {
+                        MatchFragment mf = findMatchFragment();
+                        if (mf != null) mf.refreshData();
+                    }
                 }
             }
         });
@@ -143,7 +165,14 @@ public class MainActivity extends AppCompatActivity {
         itemChat.setOnClickListener(v -> SupportSheetHelper.show(this, binding.mainContent));
         itemShare.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, ShareActivity.class)));
 
-        updateNavIcons(0);
+        int currentPos = binding.mainPager.getCurrentItem();
+        updateNavIcons(currentPos);
+        insetsController.setAppearanceLightStatusBars(currentPos == 0 ? false : !isNightMode);
+        binding.bottomNav25d.navActiveBubble.post(() -> {
+            int measuredSlot = binding.bottomNav25d.navItemHome.getWidth();
+            float step = measuredSlot > 0 ? measuredSlot : slotWidthPx;
+            binding.bottomNav25d.navActiveBubble.setTranslationX(binding.mainPager.getCurrentItem() * step);
+        });
     }
 
     private void updateNavIcons(int activePos) {
@@ -256,9 +285,34 @@ public class MainActivity extends AppCompatActivity {
         binding.drawerContent.btnLangHi.setBackgroundTintList(ColorStateList.valueOf(hindi ? primary : secondaryContainer));
         binding.drawerContent.btnLangHi.setTextColor(hindi ? onPrimary : onSurface);
 
-        if (homeFragment != null) {
-            homeFragment.applyLanguage(hindi);
+        HomeFragment hf = findHomeFragment();
+        if (hf != null) {
+            hf.applyLanguage(hindi);
         }
+    }
+
+    private HomeFragment findHomeFragment() {
+        Fragment f = getSupportFragmentManager().findFragmentByTag("f0");
+        return f instanceof HomeFragment ? (HomeFragment) f : null;
+    }
+
+    private ChartFragment findChartFragment() {
+        Fragment f = getSupportFragmentManager().findFragmentByTag("f1");
+        return f instanceof ChartFragment ? (ChartFragment) f : null;
+    }
+
+    private MatchFragment findMatchFragment() {
+        Fragment f = getSupportFragmentManager().findFragmentByTag("f2");
+        return f instanceof MatchFragment ? (MatchFragment) f : null;
+    }
+
+    private void applyTopInsetToActiveFragments() {
+        HomeFragment hf = findHomeFragment();
+        if (hf != null) hf.applyTopInset(currentTopInset);
+        ChartFragment cf = findChartFragment();
+        if (cf != null) cf.applyTopInset(currentTopInset);
+        MatchFragment mf = findMatchFragment();
+        if (mf != null) mf.applyTopInset(currentTopInset);
     }
 
     private void showInfoDialog(String title, String message) {
@@ -287,9 +341,21 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         String bal = DemoDataStore.formatRupees(DemoDataStore.getBalance());
         binding.drawerContent.tvDrawerBalance.setText(bal);
-        if (homeFragment != null) homeFragment.refreshData();
-        if (chartFragment != null) chartFragment.refreshData();
-        if (matchFragment != null) matchFragment.refreshData();
+        applyTopInsetToActiveFragments();
+        HomeFragment hf = findHomeFragment();
+        if (hf != null) {
+            hf.refreshData();
+            hf.applyLanguage(DemoDataStore.isHindi());
+        }
+        ChartFragment cf = findChartFragment();
+        if (cf != null) cf.refreshData();
+        MatchFragment mf = findMatchFragment();
+        if (mf != null) mf.refreshData();
+
+        String pending = DemoDataStore.consumePendingBannerMessage();
+        if (pending != null) {
+            Snackbar.make(binding.mainContent, pending, Snackbar.LENGTH_SHORT).show();
+        }
 
         if (updateManager != null) {
             updateManager.onResume();

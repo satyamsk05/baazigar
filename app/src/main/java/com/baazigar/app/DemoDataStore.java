@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import org.json.JSONArray;
@@ -13,12 +15,22 @@ import org.json.JSONObject;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
 public final class DemoDataStore {
+
+    public static final String TYPE_RECHARGE = "recharge";
+    public static final String TYPE_BONUS = "bonus";
+    public static final String TYPE_ENTRY = "entry";
+    public static final String TYPE_WITHDRAWAL = "withdrawal";
+
+    public static final String ENTRY_TYPE_JODI = "Jodi";
+    public static final String ENTRY_TYPE_CROSSING = "Crossing";
+    public static final String ENTRY_TYPE_HAROOF = "Haroof";
 
     public static final class GameCategory {
         public final String title;
@@ -54,13 +66,33 @@ public final class DemoDataStore {
         public final String timestamp;
         public final int amount;
         public final boolean isCredit;
+        public final String type;
 
-        public WalletTxn(String title, String txnId, String timestamp, int amount, boolean isCredit) {
+        public WalletTxn(String title, String txnId, String timestamp, int amount, boolean isCredit, String type) {
             this.title = title;
             this.txnId = txnId;
             this.timestamp = timestamp;
             this.amount = amount;
             this.isCredit = isCredit;
+            this.type = type != null && !type.isEmpty() ? type : inferTxnType(title, isCredit);
+        }
+    }
+
+    public static final class DemoEntry {
+        public final String market;
+        public final String type;
+        public final String number;
+        public final int amount;
+        public final String dateIso;
+        public final String timestamp;
+
+        public DemoEntry(String market, String type, String number, int amount, String dateIso, String timestamp) {
+            this.market = market;
+            this.type = type;
+            this.number = number;
+            this.amount = amount;
+            this.dateIso = dateIso;
+            this.timestamp = timestamp;
         }
     }
 
@@ -71,7 +103,8 @@ public final class DemoDataStore {
         @ColorRes public final int colorRes;
         @ColorRes public final int textColorRes;
         public final int demoPlayers;
-        public final int initialSecondsLeft;
+        public final int closeHour;
+        public final int closeMinute;
 
         public MarketItem(
                 String name,
@@ -80,7 +113,8 @@ public final class DemoDataStore {
                 @ColorRes int colorRes,
                 @ColorRes int textColorRes,
                 int demoPlayers,
-                int initialSecondsLeft
+                int closeHour,
+                int closeMinute
         ) {
             this.name = name;
             this.initials = initials;
@@ -88,7 +122,8 @@ public final class DemoDataStore {
             this.colorRes = colorRes;
             this.textColorRes = textColorRes;
             this.demoPlayers = demoPlayers;
-            this.initialSecondsLeft = initialSecondsLeft;
+            this.closeHour = closeHour;
+            this.closeMinute = closeMinute;
         }
     }
 
@@ -97,6 +132,7 @@ public final class DemoDataStore {
     private static final String KEY_COMMISSION = "commission";
     private static final String KEY_BONUS = "bonus";
     private static final String KEY_TXNS = "transactions_json";
+    private static final String KEY_ENTRIES = "saved_demo_entries_json";
     private static final String KEY_RECENT_CLEARED = "recent_cleared";
     private static final String KEY_HINDI = "is_hindi";
     private static final String KEY_THEME_MODE = "theme_mode";
@@ -108,7 +144,9 @@ public final class DemoDataStore {
     private static int bonus = 50;
     private static boolean isHindi = false;
     private static int themeMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+    private static String pendingBannerMessage = null;
     private static final List<WalletTxn> transactions = new ArrayList<>();
+    private static final List<DemoEntry> savedEntries = new ArrayList<>();
     private static final List<GameItem> recentGames = new ArrayList<>();
 
     private DemoDataStore() {
@@ -134,12 +172,17 @@ public final class DemoDataStore {
                 JSONArray arr = new JSONArray(txnsJson);
                 for (int i = 0; i < arr.length(); i++) {
                     JSONObject o = arr.getJSONObject(i);
+                    String title = o.optString("title");
+                    boolean isCredit = o.optBoolean("isCredit", true);
+                    String rawType = o.optString("type", "");
+                    String resolvedType = isValidTxnType(rawType) ? rawType : inferTxnType(title, isCredit);
                     transactions.add(new WalletTxn(
-                            o.optString("title"),
+                            title,
                             o.optString("txnId"),
                             o.optString("timestamp"),
                             o.optInt("amount"),
-                            o.optBoolean("isCredit", true)
+                            isCredit,
+                            resolvedType
                     ));
                 }
             } catch (Exception ignored) {
@@ -150,23 +193,66 @@ public final class DemoDataStore {
             saveWallet();
         }
 
+        savedEntries.clear();
+        String entriesJson = prefs.getString(KEY_ENTRIES, null);
+        if (entriesJson != null) {
+            try {
+                JSONArray arr = new JSONArray(entriesJson);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    savedEntries.add(new DemoEntry(
+                            o.optString("market"),
+                            o.optString("type", ENTRY_TYPE_JODI),
+                            o.optString("number"),
+                            o.optInt("amount"),
+                            o.optString("dateIso"),
+                            o.optString("timestamp")
+                    ));
+                }
+            } catch (Exception ignored) {
+                savedEntries.clear();
+            }
+        }
+
         recentGames.clear();
         if (!prefs.getBoolean(KEY_RECENT_CLEARED, false)) {
             seedDefaultRecent();
         }
     }
 
+    private static boolean isValidTxnType(@Nullable String type) {
+        return TYPE_RECHARGE.equals(type)
+                || TYPE_BONUS.equals(type)
+                || TYPE_ENTRY.equals(type)
+                || TYPE_WITHDRAWAL.equals(type);
+    }
+
+    @NonNull
+    public static String inferTxnType(@Nullable String title, boolean isCredit) {
+        String lower = title != null ? title.toLowerCase(Locale.US) : "";
+        if (lower.contains("bonus")) {
+            return TYPE_BONUS;
+        }
+        if (lower.contains("withdraw")) {
+            return TYPE_WITHDRAWAL;
+        }
+        if (lower.contains("entry") || !isCredit) {
+            return TYPE_ENTRY;
+        }
+        return TYPE_RECHARGE;
+    }
+
     private static void seedDefaultTransactions() {
         transactions.clear();
-        transactions.add(new WalletTxn("Wallet Recharge", "Txn id - 3410b3a8578d626a", "2026-12-31 09:43 AM", 500, true));
-        transactions.add(new WalletTxn("Wallet Recharge", "Txn id - 178e089ef189984e", "2026-12-31 09:30 AM", 500, true));
-        transactions.add(new WalletTxn("Bonus Received", "Txn id - a9155aea334e3b2a", "2026-12-30 04:34 PM", 50, true));
+        transactions.add(new WalletTxn("Demo Recharge", "Demo - 3410b3a8578d626a", "2026-12-31 09:43 AM", 500, true, TYPE_RECHARGE));
+        transactions.add(new WalletTxn("Demo Recharge", "Demo - 178e089ef189984e", "2026-12-31 09:30 AM", 500, true, TYPE_RECHARGE));
+        transactions.add(new WalletTxn("Demo Bonus", "Demo - a9155aea334e3b2a", "2026-12-30 04:34 PM", 50, true, TYPE_BONUS));
     }
 
     private static void seedDefaultRecent() {
         recentGames.add(new GameItem("Mini Roulette", "Roulette • Demo", R.drawable.ic_roulette, R.color.tone_red_bg));
-        recentGames.add(new GameItem("Faridabad", "Live Market", R.drawable.ic_star, R.color.md_theme_primary_container));
-        recentGames.add(new GameItem("Dice Classic", "Inout Games", R.drawable.ic_casino, R.color.md_theme_tertiary_container));
+        recentGames.add(new GameItem("Faridabad", "Live Market • Demo", R.drawable.ic_star, R.color.md_theme_primary_container));
+        recentGames.add(new GameItem("Dice Classic", "Inout Games • Demo", R.drawable.ic_casino, R.color.md_theme_tertiary_container));
     }
 
     private static void saveWallet() {
@@ -182,6 +268,7 @@ public final class DemoDataStore {
                 o.put("timestamp", t.timestamp);
                 o.put("amount", t.amount);
                 o.put("isCredit", t.isCredit);
+                o.put("type", t.type);
                 arr.put(o);
             }
         } catch (Exception ignored) {
@@ -192,6 +279,38 @@ public final class DemoDataStore {
                 .putInt(KEY_BONUS, bonus)
                 .putString(KEY_TXNS, arr.toString())
                 .apply();
+    }
+
+    private static void saveEntriesToPrefs() {
+        if (prefs == null) {
+            return;
+        }
+        JSONArray arr = new JSONArray();
+        try {
+            for (DemoEntry e : savedEntries) {
+                JSONObject o = new JSONObject();
+                o.put("market", e.market);
+                o.put("type", e.type);
+                o.put("number", e.number);
+                o.put("amount", e.amount);
+                o.put("dateIso", e.dateIso);
+                o.put("timestamp", e.timestamp);
+                arr.put(o);
+            }
+        } catch (Exception ignored) {
+        }
+        prefs.edit().putString(KEY_ENTRIES, arr.toString()).apply();
+    }
+
+    public static void setPendingBannerMessage(@Nullable String message) {
+        pendingBannerMessage = message;
+    }
+
+    @Nullable
+    public static String consumePendingBannerMessage() {
+        String msg = pendingBannerMessage;
+        pendingBannerMessage = null;
+        return msg;
     }
 
     public static String formatRupees(int amount) {
@@ -236,11 +355,12 @@ public final class DemoDataStore {
     public static void addDemoCash(int amount) {
         balance += amount;
         transactions.add(0, new WalletTxn(
-                "Wallet Recharge",
-                "Txn id - " + UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                "Demo Recharge",
+                "Demo - " + UUID.randomUUID().toString().replace("-", "").substring(0, 16),
                 currentTime(),
                 amount,
-                true
+                true,
+                TYPE_RECHARGE
         ));
         saveWallet();
     }
@@ -252,28 +372,44 @@ public final class DemoDataStore {
         balance -= amount;
         transactions.add(0, new WalletTxn(
                 "Demo Withdrawal",
-                "Txn id - " + UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                "Demo - " + UUID.randomUUID().toString().replace("-", "").substring(0, 16),
                 currentTime(),
                 amount,
-                false
+                false,
+                TYPE_WITHDRAWAL
         ));
         saveWallet();
         return true;
     }
 
-    public static boolean recordDemoEntry(String title, int amount) {
-        if (amount <= 0 || amount > balance) {
+    public static boolean recordDemoEntries(@NonNull String marketName, @NonNull List<DemoEntry> entries, int totalAmount) {
+        if (totalAmount <= 0 || totalAmount > balance || entries.isEmpty()) {
             return false;
         }
-        balance -= amount;
+        balance -= totalAmount;
+        String nowTs = currentTime();
+        String dateIso = currentDateIso();
+        for (int i = entries.size() - 1; i >= 0; i--) {
+            DemoEntry src = entries.get(i);
+            savedEntries.add(0, new DemoEntry(
+                    marketName,
+                    src.type,
+                    src.number,
+                    src.amount,
+                    src.dateIso != null && !src.dateIso.isEmpty() ? src.dateIso : dateIso,
+                    src.timestamp != null && !src.timestamp.isEmpty() ? src.timestamp : nowTs
+            ));
+        }
         transactions.add(0, new WalletTxn(
-                title,
+                marketName + " • Demo Entry (" + entries.size() + ")",
                 "Demo - " + UUID.randomUUID().toString().replace("-", "").substring(0, 12),
-                currentTime(),
-                amount,
-                false
+                nowTs,
+                totalAmount,
+                false,
+                TYPE_ENTRY
         ));
         saveWallet();
+        saveEntriesToPrefs();
         return true;
     }
 
@@ -281,12 +417,37 @@ public final class DemoDataStore {
         return transactions;
     }
 
+    public static List<DemoEntry> getSavedEntries() {
+        return savedEntries;
+    }
+
+    public static List<DemoEntry> getFilteredEntries(
+            @Nullable String marketFilter,
+            @Nullable String typeFilter,
+            @Nullable String dateIsoFilter
+    ) {
+        List<DemoEntry> out = new ArrayList<>();
+        for (DemoEntry e : savedEntries) {
+            if (marketFilter != null && !marketFilter.isEmpty() && !marketFilter.equalsIgnoreCase(e.market)) {
+                continue;
+            }
+            if (typeFilter != null && !typeFilter.isEmpty() && !typeFilter.equalsIgnoreCase(e.type)) {
+                continue;
+            }
+            if (dateIsoFilter != null && !dateIsoFilter.isEmpty() && !dateIsoFilter.equals(e.dateIso)) {
+                continue;
+            }
+            out.add(e);
+        }
+        return out;
+    }
+
     public static List<GameCategory> getCategories() {
         List<GameCategory> list = new ArrayList<>();
         list.add(new GameCategory("Popular", "20 games", R.drawable.ic_star, R.color.md_theme_primary_container));
         list.add(new GameCategory("Roulette", "13 games", R.drawable.ic_roulette, R.color.tone_red_bg));
         list.add(new GameCategory("Inout Games", "17 games", R.drawable.ic_casino, R.color.md_theme_tertiary_container));
-        list.add(new GameCategory("Markets", "6 live", R.drawable.ic_bolt, R.color.tone_amber_bg));
+        list.add(new GameCategory("Markets", "6 demo", R.drawable.ic_bolt, R.color.tone_amber_bg));
         return list;
     }
 
@@ -303,13 +464,77 @@ public final class DemoDataStore {
 
     public static List<MarketItem> getMarkets() {
         List<MarketItem> list = new ArrayList<>();
-        list.add(new MarketItem("Dubai Market", "DM", "Result to be announced soon", R.color.market_dubai, android.R.color.white, 37079, 48 * 60 + 5));
-        list.add(new MarketItem("Shree Ganesh", "SG", "Result to be announced soon", R.color.market_ganesh, R.color.market_ganesh_text, 37091, 58 * 60 + 5));
-        list.add(new MarketItem("Faridabad", "F", "Result to be announced soon", R.color.market_faridabad, android.R.color.white, 37115, 74 * 60 + 20));
-        list.add(new MarketItem("Ghaziabad", "GZ", "Result to be announced soon", R.color.market_ghaziabad, android.R.color.white, 37110, 96 * 60 + 12));
-        list.add(new MarketItem("Gali", "G", "Result to be announced soon", R.color.market_gali, android.R.color.white, 37104, 124 * 60 + 40));
-        list.add(new MarketItem("Desawar", "DS", "Result to be announced soon", R.color.market_desawar, android.R.color.white, 29480, 162 * 60 + 18));
+        list.add(new MarketItem("Dubai Market", "DM", "Demo schedule", R.color.market_dubai, android.R.color.white, 37079, 14, 30));
+        list.add(new MarketItem("Shree Ganesh", "SG", "Demo schedule", R.color.market_ganesh, R.color.market_ganesh_text, 37091, 16, 0));
+        list.add(new MarketItem("Faridabad", "F", "Demo schedule", R.color.market_faridabad, android.R.color.white, 37115, 18, 0));
+        list.add(new MarketItem("Ghaziabad", "GZ", "Demo schedule", R.color.market_ghaziabad, android.R.color.white, 37110, 20, 30));
+        list.add(new MarketItem("Gali", "G", "Demo schedule", R.color.market_gali, android.R.color.white, 37104, 22, 45));
+        list.add(new MarketItem("Desawar", "DS", "Demo schedule", R.color.market_desawar, android.R.color.white, 29480, 23, 55));
         return list;
+    }
+
+    @Nullable
+    public static MarketItem getMarketByName(@Nullable String name) {
+        if (name == null) {
+            return null;
+        }
+        for (MarketItem item : getMarkets()) {
+            if (item.name.equalsIgnoreCase(name.trim())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    public static long getSecondsUntilClose(@NonNull MarketItem item) {
+        Calendar now = Calendar.getInstance();
+        Calendar close = Calendar.getInstance();
+        close.set(Calendar.HOUR_OF_DAY, item.closeHour);
+        close.set(Calendar.MINUTE, item.closeMinute);
+        close.set(Calendar.SECOND, 0);
+        close.set(Calendar.MILLISECOND, 0);
+        long diffMs = close.getTimeInMillis() - now.getTimeInMillis();
+        return diffMs <= 0 ? 0L : (diffMs + 999L) / 1000L;
+    }
+
+    public static boolean isMarketClosed(@NonNull MarketItem item) {
+        return getSecondsUntilClose(item) <= 0L;
+    }
+
+    public static String formatCloseTime(@NonNull MarketItem item) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, item.closeHour);
+        cal.set(Calendar.MINUTE, item.closeMinute);
+        return new SimpleDateFormat("hh:mm a", Locale.US).format(cal.getTime());
+    }
+
+    public static String formatCountdown(long totalSeconds) {
+        if (totalSeconds <= 0L) {
+            return "Closed";
+        }
+        long hours = totalSeconds / 3600L;
+        long mins = (totalSeconds % 3600L) / 60L;
+        long secs = totalSeconds % 60L;
+        if (hours > 0L) {
+            return String.format(Locale.US, "%dh %02dm %02ds", hours, mins, secs);
+        }
+        return String.format(Locale.US, "%02dm %02ds", mins, secs);
+    }
+
+    /**
+     * Deterministic demo chart number derived purely from the actual calendar date and market name
+     * (never from RecyclerView index or list offset).
+     */
+    public static String getDemoResultForDate(@NonNull String marketName, @NonNull Calendar date) {
+        String dateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date.getTime());
+        String seedStr = marketName + "|" + dateKey;
+        long hash = 1125899906842597L;
+        for (int i = 0; i < seedStr.length(); i++) {
+            hash = 31L * hash + seedStr.charAt(i);
+        }
+        long positive = hash & 0x7fffffffffffffffL;
+        int num = (int) (positive % 100L);
+        return String.format(Locale.US, "%02d", num);
     }
 
     public static int groupedBackgroundRes(int position, int count) {
@@ -325,7 +550,11 @@ public final class DemoDataStore {
         return R.drawable.bg_group_mid;
     }
 
-    private static String currentTime() {
+    public static String currentDateIso() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    public static String currentTime() {
         return new SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US).format(new Date());
     }
 }

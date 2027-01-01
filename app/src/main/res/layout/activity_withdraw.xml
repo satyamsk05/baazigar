@@ -183,8 +183,9 @@
                             android:id="@+id/etName"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:enabled="false"
                             android:inputType="textPersonName"
-                            android:text="Satyam"
+                            android:text="Demo User"
                             android:textSize="15sp" />
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -206,9 +207,10 @@
                             android:id="@+id/etPhone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:enabled="false"
                             android:fontFeatureSettings="tnum"
                             android:inputType="phone"
-                            android:text="+91 98765 43210"
+                            android:text="+91 00000 00000"
                             android:textSize="15sp" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
@@ -396,7 +398,7 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:lineSpacingExtra="2dp"
-                android:text="@string/withdraw_note_hi"
+                android:text="@string/withdraw_demo_note"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
         </LinearLayout>

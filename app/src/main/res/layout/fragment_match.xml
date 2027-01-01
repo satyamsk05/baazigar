@@ -269,6 +269,7 @@
 
             <!-- Soft Empty State Bento Card -->
             <LinearLayout
+                android:id="@+id/emptyStateCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -312,6 +313,16 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />
             </LinearLayout>
+
+            <!-- Saved Demo Entries List -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMatchEntries"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                android:visibility="gone" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

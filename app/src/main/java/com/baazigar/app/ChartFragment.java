@@ -31,14 +31,16 @@ public class ChartFragment extends Fragment {
     private TextView tvTopBalance;
     private TextView tvSelectedDate;
     private final List<Calendar> dateStrip = new ArrayList<>();
-    private int selectedIndex = 0;
+    private Calendar selectedDate = Calendar.getInstance();
     private DateAdapter dateAdapter;
     private ChartResultAdapter resultAdapter;
+    private RecyclerView rvDates;
     private int pendingTopInset = 0;
 
     private final SimpleDateFormat headingFmt = new SimpleDateFormat("EEEE, d MMMM", Locale.US);
     private final SimpleDateFormat dayNameFmt = new SimpleDateFormat("EEE", Locale.US);
     private final SimpleDateFormat dayNumFmt = new SimpleDateFormat("d", Locale.US);
+    private final SimpleDateFormat isoFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
     @Nullable
     @Override
@@ -49,7 +51,7 @@ public class ChartFragment extends Fragment {
         tvSelectedDate = rootView.findViewById(R.id.tvSelectedDate);
         View pillWallet = rootView.findViewById(R.id.pillWallet);
         View btnPickDate = rootView.findViewById(R.id.btnPickDate);
-        RecyclerView rvDates = rootView.findViewById(R.id.rvDates);
+        rvDates = rootView.findViewById(R.id.rvDates);
         RecyclerView rvResults = rootView.findViewById(R.id.rvChartResults);
 
         applyTopInset(pendingTopInset);
@@ -98,23 +100,48 @@ public class ChartFragment extends Fragment {
             cal.add(Calendar.DAY_OF_YEAR, -i);
             dateStrip.add(cal);
         }
+        selectedDate = (Calendar) dateStrip.get(0).clone();
+    }
+
+    private boolean isSameDay(Calendar a, Calendar b) {
+        return isoFmt.format(a.getTime()).equals(isoFmt.format(b.getTime()));
     }
 
     private void showDatePicker() {
-        Calendar cur = dateStrip.get(selectedIndex);
-        new DatePickerDialog(requireContext(), (view, year, month, day) -> {
+        DatePickerDialog dialog = new DatePickerDialog(requireContext(), (view, year, month, day) -> {
             Calendar picked = Calendar.getInstance();
             picked.set(year, month, day);
-            dateStrip.set(0, picked);
-            selectedIndex = 0;
+            selectedDate = (Calendar) picked.clone();
+
+            // Keep today at index 0 and past 6 days intact; add custom older date at end
+            int existingIdx = -1;
+            for (int i = 0; i < dateStrip.size(); i++) {
+                if (isSameDay(dateStrip.get(i), picked)) {
+                    existingIdx = i;
+                    break;
+                }
+            }
+            if (existingIdx == -1) {
+                if (dateStrip.size() > 7) {
+                    dateStrip.set(7, picked);
+                } else {
+                    dateStrip.add(picked);
+                }
+                existingIdx = dateStrip.size() - 1;
+            }
             dateAdapter.notifyDataSetChanged();
+            if (rvDates != null) {
+                rvDates.smoothScrollToPosition(existingIdx);
+            }
             updateSelectedDateUi();
-        }, cur.get(Calendar.YEAR), cur.get(Calendar.MONTH), cur.get(Calendar.DAY_OF_MONTH)).show();
+        }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH));
+        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        dialog.show();
     }
 
     private void updateSelectedDateUi() {
-        tvSelectedDate.setText(headingFmt.format(dateStrip.get(selectedIndex).getTime()));
-        resultAdapter.setDayOffset(selectedIndex);
+        tvSelectedDate.setText(headingFmt.format(selectedDate.getTime()));
+        resultAdapter.setDate(selectedDate);
     }
 
     private final class DateAdapter extends RecyclerView.Adapter<DateAdapter.VH> {
@@ -127,8 +154,8 @@ public class ChartFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             Calendar cal = dateStrip.get(position);
-            boolean selected = position == selectedIndex;
-            h.tvDayName.setText(dayNameFmt.format(cal.getTime()).toUpperCase(Locale.US));
+            boolean selected = isSameDay(cal, selectedDate);
+            h.tvDayName.setText(position == 0 ? getString(R.string.today_label) : dayNameFmt.format(cal.getTime()).toUpperCase(Locale.US));
             h.tvDayNum.setText(dayNumFmt.format(cal.getTime()));
 
             int primary = ContextCompat.getColor(h.itemView.getContext(), R.color.md_theme_primary);
@@ -143,11 +170,10 @@ public class ChartFragment extends Fragment {
 
             AnimUtils.attachPressScale(h.itemView);
             h.itemView.setOnClickListener(v -> {
-                int prev = selectedIndex;
-                selectedIndex = h.getAdapterPosition();
-                if (selectedIndex == RecyclerView.NO_POSITION) return;
-                notifyItemChanged(prev);
-                notifyItemChanged(selectedIndex);
+                int pos = h.getAdapterPosition();
+                if (pos == RecyclerView.NO_POSITION) return;
+                selectedDate = (Calendar) dateStrip.get(pos).clone();
+                notifyDataSetChanged();
                 updateSelectedDateUi();
             });
         }
@@ -168,14 +194,14 @@ public class ChartFragment extends Fragment {
 
     private final class ChartResultAdapter extends RecyclerView.Adapter<ChartResultAdapter.VH> {
         private final List<DemoDataStore.MarketItem> items;
-        private int dayOffset = 0;
+        private Calendar activeDate = Calendar.getInstance();
 
         ChartResultAdapter(List<DemoDataStore.MarketItem> items) {
             this.items = items;
         }
 
-        void setDayOffset(int offset) {
-            this.dayOffset = offset;
+        void setDate(Calendar date) {
+            this.activeDate = (Calendar) date.clone();
             notifyDataSetChanged();
         }
 
@@ -195,18 +221,20 @@ public class ChartFragment extends Fragment {
             h.tvAvatar.setBackgroundTintList(ColorStateList.valueOf(color));
             h.tvName.setText(item.name);
 
-            if (dayOffset == 0) {
-                h.tvStatusPill.setText(R.string.holiday_pill);
+            String dateKey = isoFmt.format(activeDate.getTime());
+            boolean isToday = isSameDay(activeDate, Calendar.getInstance());
+            if (isToday && !DemoDataStore.isMarketClosed(item)) {
+                h.tvStatusPill.setText("Open • Demo");
                 h.tvStatusPill.setBackgroundResource(R.drawable.bg_live_pill);
                 h.tvStatusPill.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.tone_red_fg));
-                h.tvSubtitle.setText(R.string.holiday_subtitle);
+                h.tvSubtitle.setText("Closes " + DemoDataStore.formatCloseTime(item) + " • " + dateKey);
                 h.tvResultNumber.setVisibility(View.GONE);
             } else {
-                String demoNum = String.format(Locale.US, "%02d", ((position * 17 + dayOffset * 13 + 24) % 90) + 10);
+                String demoNum = DemoDataStore.getDemoResultForDate(item.name, activeDate);
                 h.tvStatusPill.setText("Demo Result");
                 h.tvStatusPill.setBackgroundResource(R.drawable.bg_version_badge);
                 h.tvStatusPill.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.md_theme_on_tertiary_container));
-                h.tvSubtitle.setText("Historical demo chart entry");
+                h.tvSubtitle.setText("Demo result for " + dateKey);
                 h.tvResultNumber.setVisibility(View.VISIBLE);
                 h.tvResultNumber.setText(demoNum);
             }

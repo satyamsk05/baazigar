@@ -31,12 +31,10 @@ public class MarketsActivity extends AppCompatActivity {
 
     private ActivityMarketsBinding binding;
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
-    private int elapsedSeconds = 0;
     private MarketResultAdapter resultAdapter;
     private final Runnable tickRunnable = new Runnable() {
         @Override
         public void run() {
-            elapsedSeconds++;
             if (resultAdapter != null) {
                 resultAdapter.notifyTimers();
             }
@@ -109,11 +107,12 @@ public class MarketsActivity extends AppCompatActivity {
         void onClick(DemoDataStore.MarketItem item);
     }
 
-    private static String formatCountdown(int totalSeconds) {
-        int clamped = Math.max(0, totalSeconds);
-        int mins = clamped / 60;
-        int secs = clamped % 60;
-        return String.format(Locale.US, "Ends in %02d:%02d", mins, secs);
+    private static String formatMarketCountdown(@NonNull DemoDataStore.MarketItem item) {
+        long secs = DemoDataStore.getSecondsUntilClose(item);
+        if (secs <= 0L) {
+            return "Closed";
+        }
+        return "Closes in " + DemoDataStore.formatCountdown(secs);
     }
 
     private static final class MarketStoryAdapter extends RecyclerView.Adapter<MarketStoryAdapter.VH> {
@@ -187,10 +186,21 @@ public class MarketsActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull VH h, int position, @NonNull List<Object> payloads) {
             if (!payloads.isEmpty()) {
                 DemoDataStore.MarketItem item = items.get(position);
-                h.tvTimer.setText(formatCountdown(item.initialSecondsLeft - elapsedSeconds));
+                bindTimerAndStatus(h, item);
                 return;
             }
             onBindViewHolder(h, position);
+        }
+
+        private void bindTimerAndStatus(@NonNull VH h, @NonNull DemoDataStore.MarketItem item) {
+            boolean closed = DemoDataStore.isMarketClosed(item);
+            h.tvTimer.setText(formatMarketCountdown(item));
+            h.tvTimer.setTextColor(ContextCompat.getColor(
+                    h.itemView.getContext(), closed ? R.color.tone_red_fg : R.color.tone_amber_fg));
+            h.tvBadge.setText(closed ? R.string.market_closed_label : R.string.game_open_badge);
+            h.tvBadge.setBackgroundResource(closed ? R.drawable.bg_live_pill : R.drawable.bg_circle_tonal);
+            h.tvBadge.setTextColor(ContextCompat.getColor(
+                    h.itemView.getContext(), closed ? R.color.tone_red_fg : R.color.md_theme_on_primary_container));
         }
 
         @Override
@@ -202,8 +212,8 @@ public class MarketsActivity extends AppCompatActivity {
             h.tvAvatar.setTextColor(textColor);
             h.tvAvatar.setBackgroundTintList(ColorStateList.valueOf(color));
             h.tvName.setText(item.name);
-            h.tvPlayers.setText(String.format(Locale.US, "%d playing (demo)", item.demoPlayers));
-            h.tvTimer.setText(formatCountdown(item.initialSecondsLeft - elapsedSeconds));
+            h.tvPlayers.setText("Closes " + DemoDataStore.formatCloseTime(item) + " • demo");
+            bindTimerAndStatus(h, item);
             AnimUtils.attachPressScale(h.itemView);
             h.itemView.setOnClickListener(v -> listener.onClick(item));
 
@@ -222,6 +232,7 @@ public class MarketsActivity extends AppCompatActivity {
             final TextView tvAvatar;
             final TextView tvName;
             final TextView tvPlayers;
+            final TextView tvBadge;
             final TextView tvTimer;
 
             VH(@NonNull View v) {
@@ -229,6 +240,7 @@ public class MarketsActivity extends AppCompatActivity {
                 tvAvatar = v.findViewById(R.id.tvMarketAvatar);
                 tvName = v.findViewById(R.id.tvMarketName);
                 tvPlayers = v.findViewById(R.id.tvMarketPlayers);
+                tvBadge = v.findViewById(R.id.tvMarketOpenBadge);
                 tvTimer = v.findViewById(R.id.tvMarketTimer);
             }
         }

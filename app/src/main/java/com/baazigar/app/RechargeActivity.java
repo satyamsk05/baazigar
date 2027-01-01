@@ -79,9 +79,9 @@ public class RechargeActivity extends AppCompatActivity {
                 return;
             }
             DemoDataStore.addDemoCash(amount);
-            Snackbar.make(binding.root, "Demo +₹" + amount + " added to wallet", Snackbar.LENGTH_SHORT).show();
-            rawAmount = "";
-            renderAmount();
+            DemoDataStore.setPendingBannerMessage(
+                    "DEMO: Added " + DemoDataStore.formatRupees(amount) + " to play balance");
+            setResult(RESULT_OK);
             finish();
         });
 
@@ -122,6 +122,9 @@ public class RechargeActivity extends AppCompatActivity {
     }
 
     private void renderAmount() {
-        binding.tvAmountDisplay.setText(DemoDataStore.formatRupees(currentAmount()).replace("₹", "₹ "));
+        int amount = currentAmount();
+        String formatted = DemoDataStore.formatRupees(amount);
+        binding.tvAmountDisplay.setText(formatted.replace("₹", "₹ "));
+        binding.btnNext.setText(getString(R.string.add_demo_cta, formatted));
     }
 }
