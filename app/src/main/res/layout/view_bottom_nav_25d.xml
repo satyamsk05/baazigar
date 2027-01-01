@@ -5,208 +5,144 @@
     android:layout_height="wrap_content"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:paddingStart="12dp"
-    android:paddingTop="20dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="10dp">
+    android:paddingStart="24dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="14dp">
 
-    <!-- Floating 2.5D Pill Dock -->
+    <!-- Compact Floating Frosted Pill Dock (Selfcare-pet style) -->
     <LinearLayout
         android:id="@+id/navDockBar"
-        android:layout_width="match_parent"
-        android:layout_height="68dp"
-        android:layout_gravity="bottom"
-        android:background="@drawable/bg_25d_dock"
-        android:elevation="10dp"
+        android:layout_width="wrap_content"
+        android:layout_height="60dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_nav_pill_dock"
+        android:elevation="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="6dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="6dp">
+
+        <!-- HOME -->
+        <FrameLayout
+            android:id="@+id/navItemHome"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <FrameLayout
+                android:id="@+id/navPillHome"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <ImageView
+                    android:id="@+id/navIconHome"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/nav_home"
+                    android:src="@drawable/ic_home" />
+            </FrameLayout>
+        </FrameLayout>
 
         <!-- CHART -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/navItemChart"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
             android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:focusable="true">
 
             <FrameLayout
                 android:id="@+id/navPillChart"
-                android:layout_width="46dp"
-                android:layout_height="30dp">
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
                 <ImageView
                     android:id="@+id/navIconChart"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/nav_chart"
                     android:src="@drawable/ic_chart_outline" />
             </FrameLayout>
-
-            <TextView
-                android:id="@+id/navLabelChart"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.02"
-                android:text="@string/nav_chart"
-                android:textColor="@color/md_theme_on_surface_variant"
-                android:textSize="11sp" />
-        </LinearLayout>
+        </FrameLayout>
 
         <!-- MATCH -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/navItemMatch"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
             android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:focusable="true">
 
             <FrameLayout
                 android:id="@+id/navPillMatch"
-                android:layout_width="46dp"
-                android:layout_height="30dp">
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
                 <ImageView
                     android:id="@+id/navIconMatch"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/nav_match"
                     android:src="@drawable/ic_match_outline" />
             </FrameLayout>
-
-            <TextView
-                android:id="@+id/navLabelMatch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.02"
-                android:text="@string/nav_match"
-                android:textColor="@color/md_theme_on_surface_variant"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <!-- Spacer for elevated center 2.5D Home Orb -->
-        <View
-            android:layout_width="76dp"
-            android:layout_height="1dp" />
+        </FrameLayout>
 
         <!-- CHAT -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/navItemChat"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
             android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:focusable="true">
 
             <FrameLayout
                 android:id="@+id/navPillChat"
-                android:layout_width="46dp"
-                android:layout_height="30dp">
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
                 <ImageView
                     android:id="@+id/navIconChat"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/nav_chat"
                     android:src="@drawable/ic_chat" />
             </FrameLayout>
-
-            <TextView
-                android:id="@+id/navLabelChat"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.02"
-                android:text="@string/nav_chat"
-                android:textColor="@color/md_theme_on_surface_variant"
-                android:textSize="11sp" />
-        </LinearLayout>
+        </FrameLayout>
 
         <!-- SHARE -->
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/navItemShare"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
             android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:focusable="true">
 
             <FrameLayout
                 android:id="@+id/navPillShare"
-                android:layout_width="46dp"
-                android:layout_height="30dp">
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
                 <ImageView
                     android:id="@+id/navIconShare"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/nav_share"
                     android:src="@drawable/ic_share" />
             </FrameLayout>
-
-            <TextView
-                android:id="@+id/navLabelShare"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.02"
-                android:text="@string/nav_share"
-                android:textColor="@color/md_theme_on_surface_variant"
-                android:textSize="11sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Elevated Center 2.5D HOME Orb -->
-    <FrameLayout
-        android:id="@+id/navItemHome"
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="-20dp"
-        android:background="@drawable/bg_25d_home_ring"
-        android:clickable="true"
-        android:elevation="16dp"
-        android:focusable="true"
-        android:padding="4dp">
-
-        <FrameLayout
-            android:id="@+id/navHomeOrb"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_25d_home_orb">
-
-            <ImageView
-                android:id="@+id/navIconHome"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:layout_gravity="center"
-                android:layout_marginBottom="2dp"
-                android:contentDescription="@string/nav_home"
-                android:src="@drawable/ic_home" />
         </FrameLayout>
-    </FrameLayout>
+    </LinearLayout>
 
 </FrameLayout>

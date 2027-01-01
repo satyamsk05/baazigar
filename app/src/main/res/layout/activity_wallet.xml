@@ -71,27 +71,22 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Main Balance Card (2.5D Tactile Hero Container) -->
+            <!-- Main Balance Card (Soft Bento Container) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                android:background="@drawable/bg_25d_hero"
-                android:elevation="4dp"
+                android:background="@drawable/bg_bento_tile"
                 android:orientation="vertical"
-                android:paddingStart="22dp"
-                android:paddingTop="22dp"
-                android:paddingEnd="22dp"
-                android:paddingBottom="26dp">
+                android:padding="22dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:alpha="0.82"
                         android:text="@string/available_balance"
-                        android:textColor="@color/md_theme_on_primary_container"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="14sp" />
 
                     <TextView
@@ -103,7 +98,7 @@
                         android:fontFeatureSettings="tnum"
                         android:letterSpacing="-0.03"
                         android:text="₹1,050"
-                        android:textColor="@color/md_theme_on_primary_container"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="44sp" />
 
                     <!-- Commission & Bonus split white box -->

@@ -5,17 +5,13 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_25d_card"
+    android:background="@drawable/bg_bento_tile"
     android:clickable="true"
-    android:elevation="2dp"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="18dp"
-    android:paddingTop="18dp"
-    android:paddingEnd="18dp"
-    android:paddingBottom="22dp">
+    android:padding="16dp">
 
         <TextView
             android:id="@+id/tvMarketAvatar"
@@ -75,16 +71,14 @@
             android:orientation="vertical">
 
             <FrameLayout
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:background="@drawable/bg_25d_orb_small"
-                android:elevation="3dp">
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_circle_primary">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="center"
-                    android:layout_marginBottom="2dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_arrow_forward"
                     app:tint="@color/md_theme_on_primary" />

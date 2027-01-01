@@ -6,7 +6,6 @@ import android.content.res.ColorStateList;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -29,62 +28,67 @@ public final class BottomNav25DHelper {
             @NonNull View snackAnchor,
             int activeTab
     ) {
-        int primary = ContextCompat.getColor(activity, R.color.md_theme_primary);
-        int onPrimary = ContextCompat.getColor(activity, R.color.md_theme_on_primary);
-        int muted = ContextCompat.getColor(activity, R.color.md_theme_on_surface_variant);
+        int activeIconColor = ContextCompat.getColor(activity, R.color.nav_active_icon);
+        int inactiveIconColor = ContextCompat.getColor(activity, R.color.nav_inactive_icon);
 
+        View itemHome = dockRoot.findViewById(R.id.navItemHome);
         View itemChart = dockRoot.findViewById(R.id.navItemChart);
         View itemMatch = dockRoot.findViewById(R.id.navItemMatch);
-        View itemHome = dockRoot.findViewById(R.id.navItemHome);
         View itemChat = dockRoot.findViewById(R.id.navItemChat);
         View itemShare = dockRoot.findViewById(R.id.navItemShare);
 
         applyTabState(
+                dockRoot.findViewById(R.id.navPillHome),
+                dockRoot.findViewById(R.id.navIconHome),
+                R.drawable.ic_home,
+                R.drawable.ic_home_outline,
+                activeTab == TAB_HOME,
+                activeIconColor,
+                inactiveIconColor
+        );
+        applyTabState(
                 dockRoot.findViewById(R.id.navPillChart),
                 dockRoot.findViewById(R.id.navIconChart),
-                dockRoot.findViewById(R.id.navLabelChart),
                 R.drawable.ic_chart_filled,
                 R.drawable.ic_chart_outline,
                 activeTab == TAB_CHART,
-                primary,
-                muted
+                activeIconColor,
+                inactiveIconColor
         );
         applyTabState(
                 dockRoot.findViewById(R.id.navPillMatch),
                 dockRoot.findViewById(R.id.navIconMatch),
-                dockRoot.findViewById(R.id.navLabelMatch),
                 R.drawable.ic_match,
                 R.drawable.ic_match_outline,
                 activeTab == TAB_MATCH,
-                primary,
-                muted
+                activeIconColor,
+                inactiveIconColor
         );
         applyTabState(
                 dockRoot.findViewById(R.id.navPillChat),
                 dockRoot.findViewById(R.id.navIconChat),
-                dockRoot.findViewById(R.id.navLabelChat),
                 R.drawable.ic_chat_filled,
                 R.drawable.ic_chat,
                 activeTab == TAB_CHAT,
-                primary,
-                muted
+                activeIconColor,
+                inactiveIconColor
         );
         applyTabState(
                 dockRoot.findViewById(R.id.navPillShare),
                 dockRoot.findViewById(R.id.navIconShare),
-                dockRoot.findViewById(R.id.navLabelShare),
                 R.drawable.ic_share,
                 R.drawable.ic_share,
                 activeTab == TAB_SHARE,
-                primary,
-                muted
+                activeIconColor,
+                inactiveIconColor
         );
 
-        ImageView homeIcon = dockRoot.findViewById(R.id.navIconHome);
-        homeIcon.setImageResource(activeTab == TAB_HOME ? R.drawable.ic_home : R.drawable.ic_home_outline);
-        ImageViewCompat.setImageTintList(homeIcon, ColorStateList.valueOf(onPrimary));
+        AnimUtils.attachPressScale(itemHome, itemChart, itemMatch, itemChat, itemShare);
 
-        AnimUtils.attachPressScale(itemChart, itemMatch, itemHome, itemChat, itemShare);
+        itemHome.setOnClickListener(v -> {
+            if (activeTab == TAB_HOME) return;
+            AnimUtils.finishFade(activity);
+        });
 
         itemChart.setOnClickListener(v -> {
             if (activeTab == TAB_CHART) return;
@@ -98,16 +102,6 @@ public final class BottomNav25DHelper {
             if (activeTab != TAB_HOME) activity.finish();
         });
 
-        itemHome.setOnClickListener(v -> {
-            if (activeTab == TAB_HOME) {
-                v.animate().rotationBy(0f).scaleX(1.06f).scaleY(1.06f).setDuration(100)
-                        .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(140).start())
-                        .start();
-                return;
-            }
-            AnimUtils.finishFade(activity);
-        });
-
         itemChat.setOnClickListener(v -> SupportSheetHelper.show(activity, snackAnchor));
 
         itemShare.setOnClickListener(v ->
@@ -118,26 +112,25 @@ public final class BottomNav25DHelper {
     private static void applyTabState(
             FrameLayout pill,
             ImageView icon,
-            TextView label,
             int activeIcon,
             int inactiveIcon,
             boolean active,
-            int primary,
-            int muted
+            int activeColor,
+            int inactiveColor
     ) {
         if (active) {
-            pill.setBackgroundResource(R.drawable.bg_25d_tab_active);
+            pill.setBackgroundResource(R.drawable.bg_nav_active_bubble);
+            pill.setElevation(2f * pill.getResources().getDisplayMetrics().density);
             icon.setImageResource(activeIcon);
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(primary));
-            label.setTextColor(primary);
-            pill.animate().scaleX(1.04f).scaleY(1.04f).setDuration(140)
+            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(activeColor));
+            pill.animate().scaleX(1.06f).scaleY(1.06f).setDuration(140)
                     .withEndAction(() -> pill.animate().scaleX(1f).scaleY(1f).setDuration(120).start())
                     .start();
         } else {
             pill.setBackground(null);
+            pill.setElevation(0f);
             icon.setImageResource(inactiveIcon);
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(muted));
-            label.setTextColor(muted);
+            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(inactiveColor));
         }
     }
 }

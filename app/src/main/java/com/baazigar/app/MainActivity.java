@@ -61,22 +61,30 @@ public class MainActivity extends AppCompatActivity {
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         WindowInsetsControllerCompat controller =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        controller.setAppearanceLightStatusBars(!isNight);
+        // Match status bar icons nicely on scenic sky header
+        controller.setAppearanceLightStatusBars(false);
         controller.setAppearanceLightNavigationBars(!isNight);
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.mainContent, (view, windowInsets) -> {
             Insets sys = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(sys.left, sys.top, sys.right, 0);
-            int padBottom = (int) (10 * getResources().getDisplayMetrics().density);
+            float d = getResources().getDisplayMetrics().density;
+            binding.topBar.setPadding(
+                    (int) (16 * d), sys.top + (int) (10 * d), (int) (16 * d), 0);
             binding.bottomNav25d.navDockWrapper.setPadding(
-                    (int) (12 * getResources().getDisplayMetrics().density),
-                    (int) (20 * getResources().getDisplayMetrics().density),
-                    (int) (12 * getResources().getDisplayMetrics().density),
-                    sys.bottom + padBottom
-            );
+                    (int) (24 * d), (int) (8 * d), (int) (24 * d), sys.bottom + (int) (14 * d));
             return windowInsets;
         });
+
+        // Subtle joyful floating animation for mascot in the meadow
+        float floatPx = 5f * getResources().getDisplayMetrics().density;
+        android.animation.ObjectAnimator bob = android.animation.ObjectAnimator.ofFloat(
+                binding.ivMascot, "translationY", 0f, -floatPx);
+        bob.setDuration(2200);
+        bob.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        bob.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        bob.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        bob.start();
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.drawerContent.drawerRoot, (view, windowInsets) -> {
             Insets sys = windowInsets.getInsets(
@@ -303,11 +311,11 @@ public class MainActivity extends AppCompatActivity {
         binding.drawerContent.btnLangHi.setTextColor(hindi ? onPrimary : onSurface);
 
         if (isHindi) {
-            binding.tvGreeting.setText("नमस्ते, Satyam");
-            binding.tvHeroTitle.setText("मटका");
-            binding.tvHeroSubtitle.setText("बाज़ार और रिज़ल्ट");
-            binding.tvPlayNowLabel.setText("अभी खेलें");
-            binding.tvActionAdd.setText("पैसे जोड़ें");
+            binding.tvGreeting.setText("नमस्ते, Satyam • लाइव");
+            binding.tvHeroTitle.setText("लाइव गेम्स");
+            binding.tvHeroSubtitle.setText("खुला है");
+            binding.tvPlayNowLabel.setText("6");
+            binding.tvActionAdd.setText("+ पैसे जोड़ें");
             binding.tvActionWithdraw.setText("निकासी");
             binding.tvActionRefer.setText("रेफर");
             binding.tvActionSupport.setText("सपोर्ट");
@@ -315,11 +323,11 @@ public class MainActivity extends AppCompatActivity {
             binding.tvRecentTitle.setText("हाल ही में खेले");
             binding.btnClearRecent.setText("साफ़ करें");
         } else {
-            binding.tvGreeting.setText(R.string.greeting_user);
-            binding.tvHeroTitle.setText(R.string.hero_title);
-            binding.tvHeroSubtitle.setText(R.string.hero_subtitle);
-            binding.tvPlayNowLabel.setText(R.string.play_now);
-            binding.tvActionAdd.setText(R.string.action_add_cash);
+            binding.tvGreeting.setText("Hi, Satyam • Live");
+            binding.tvHeroTitle.setText(R.string.live_games_title);
+            binding.tvHeroSubtitle.setText("Open now");
+            binding.tvPlayNowLabel.setText("6");
+            binding.tvActionAdd.setText("+ Add cash");
             binding.tvActionWithdraw.setText(R.string.action_withdraw);
             binding.tvActionRefer.setText(R.string.action_refer);
             binding.tvActionSupport.setText(R.string.action_support);
@@ -483,12 +491,13 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             DemoDataStore.GameItem item = items.get(position);
-            h.container.setBackgroundResource(DemoDataStore.groupedBackgroundRes(position, items.size()));
+            h.container.setBackgroundResource(R.drawable.bg_inner_white);
             h.tvName.setText(item.title);
             h.tvSubtitle.setText(item.subtitle);
             h.ivIcon.setImageResource(item.iconRes);
             h.iconCircle.setBackgroundTintList(ColorStateList.valueOf(
                     ContextCompat.getColor(h.itemView.getContext(), item.bgColorRes)));
+            AnimUtils.attachPressScale(h.itemView);
             h.itemView.setOnClickListener(v -> listener.onClick(item));
         }
 
