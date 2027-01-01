@@ -46,20 +46,23 @@ public final class AnimUtils {
             if (view == null) {
                 continue;
             }
+            final float sinkPx = 2.5f * view.getResources().getDisplayMetrics().density;
             view.setOnTouchListener((v, event) -> {
                 int action = event.getActionMasked();
                 if (action == MotionEvent.ACTION_DOWN) {
                     v.animate()
-                            .scaleX(0.96f)
-                            .scaleY(0.96f)
-                            .setDuration(110)
+                            .scaleX(0.95f)
+                            .scaleY(0.95f)
+                            .translationY(sinkPx)
+                            .setDuration(95)
                             .setInterpolator(DECEL)
                             .start();
                 } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                     v.animate()
                             .scaleX(1f)
                             .scaleY(1f)
-                            .setDuration(180)
+                            .translationY(0f)
+                            .setDuration(185)
                             .setInterpolator(OVERSHOOT)
                             .start();
                 }

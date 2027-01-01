@@ -43,5 +43,29 @@
     <color name="market_dubai">#7E67D6</color>
     <color name="market_ganesh">#F4B400</color>
     <color name="market_ganesh_text">#1F1A00</color>
+    <!-- 2.5D Tactile Lips & Highlights (Dark) -->
+    <color name="lip_card">#090C0B</color>
+    <color name="bevel_top">#28342E</color>
+    <color name="lip_dock">#060807</color>
+    <color name="hero_top">#175D3C</color>
+    <color name="hero_bottom">#0E3F29</color>
+    <color name="lip_hero">#062617</color>
+    <color name="cta_top">#7DE3AA</color>
+    <color name="cta_bottom">#46BF7F</color>
+    <color name="lip_cta">#207B4B</color>
+    <color name="inset_edge">#0B0E0C</color>
+    <color name="tile_emerald_top">#26BA76</color>
+    <color name="tile_emerald_bottom">#0E7E4D</color>
+    <color name="tile_emerald_lip">#064228</color>
+    <color name="tile_blue_top">#4F8DF7</color>
+    <color name="tile_blue_bottom">#2563EB</color>
+    <color name="tile_blue_lip">#173785</color>
+    <color name="tile_purple_top">#966BF8</color>
+    <color name="tile_purple_bottom">#6D28D9</color>
+    <color name="tile_purple_lip">#3F197A</color>
+    <color name="tile_peach_top">#FB9D4B</color>
+    <color name="tile_peach_bottom">#E0590B</color>
+    <color name="tile_peach_lip">#7F2C0C</color>
+
     <color name="market_desawar">#26A69A</color>
 </resources>

@@ -1,24 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardMarket"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_25d_card"
     android:clickable="true"
+    android:elevation="2dp"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/md_theme_surface_card"
-    app:cardCornerRadius="26dp"
-    app:cardElevation="0dp"
-    app:strokeWidth="0dp">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="18dp">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="18dp"
+    android:paddingTop="18dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="22dp">
 
         <TextView
             android:id="@+id/tvMarketAvatar"
@@ -78,16 +75,19 @@
             android:orientation="vertical">
 
             <FrameLayout
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_circle_primary">
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:background="@drawable/bg_25d_orb_small"
+                android:elevation="3dp">
 
                 <ImageView
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:layout_gravity="center"
+                    android:layout_marginBottom="2dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_arrow_forward" />
+                    android:src="@drawable/ic_arrow_forward"
+                    app:tint="@color/md_theme_on_primary" />
             </FrameLayout>
 
             <TextView
@@ -100,5 +100,4 @@
                 android:textColor="@color/tone_amber_fg"
                 android:textSize="11sp" />
         </LinearLayout>
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>

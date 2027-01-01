@@ -59,7 +59,9 @@ public class ChartActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root, (view, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             view.setPadding(sys.left, sys.top, sys.right, 0);
-            binding.bottomNav.setPadding(0, 0, 0, sys.bottom);
+            float d = getResources().getDisplayMetrics().density;
+            binding.bottomNav25d.navDockWrapper.setPadding(
+                    (int) (12 * d), (int) (20 * d), (int) (12 * d), sys.bottom + (int) (10 * d));
             return WindowInsetsCompat.CONSUMED;
         });
 
@@ -106,36 +108,13 @@ public class ChartActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_chart);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_chart) {
-                return true;
-            } else if (id == R.id.nav_home) {
-                finish();
-                overridePendingTransition(0, 0);
-                return false;
-            } else if (id == R.id.nav_match) {
-                startActivity(new Intent(this, MatchActivity.class));
-                overridePendingTransition(0, 0);
-                finish();
-                return false;
-            } else if (id == R.id.nav_chat) {
-                SupportSheetHelper.show(this, binding.root);
-                return false;
-            } else if (id == R.id.nav_share) {
-                startActivity(new Intent(this, ShareActivity.class));
-                return false;
-            }
-            return false;
-        });
+        BottomNav25DHelper.bind(this, binding.bottomNav25d.getRoot(), binding.root, BottomNav25DHelper.TAB_CHART);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
-        binding.bottomNav.setSelectedItemId(R.id.nav_chart);
     }
 
     private final class DateAdapter extends RecyclerView.Adapter<DateAdapter.VH> {

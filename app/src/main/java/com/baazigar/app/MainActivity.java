@@ -68,7 +68,13 @@ public class MainActivity extends AppCompatActivity {
             Insets sys = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             view.setPadding(sys.left, sys.top, sys.right, 0);
-            binding.bottomNav.setPadding(0, 0, 0, sys.bottom);
+            int padBottom = (int) (10 * getResources().getDisplayMetrics().density);
+            binding.bottomNav25d.navDockWrapper.setPadding(
+                    (int) (12 * getResources().getDisplayMetrics().density),
+                    (int) (20 * getResources().getDisplayMetrics().density),
+                    (int) (12 * getResources().getDisplayMetrics().density),
+                    sys.bottom + padBottom
+            );
             return windowInsets;
         });
 
@@ -79,12 +85,6 @@ public class MainActivity extends AppCompatActivity {
             view.setPadding(pad, sys.top + pad, pad, sys.bottom + pad);
             return windowInsets;
         });
-
-        // Subtle pastel tonal tints for Refer & Support icons
-        binding.bgRefer.setBackgroundTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.tone_lavender_bg)));
-        binding.bgSupport.setBackgroundTintList(
-                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.tone_peach_bg)));
 
         setupHomeContent();
         setupDrawer();
@@ -306,7 +306,7 @@ public class MainActivity extends AppCompatActivity {
             binding.tvGreeting.setText("नमस्ते, Satyam");
             binding.tvHeroTitle.setText("मटका");
             binding.tvHeroSubtitle.setText("बाज़ार और रिज़ल्ट");
-            binding.btnPlayNow.setText("अभी खेलें");
+            binding.tvPlayNowLabel.setText("अभी खेलें");
             binding.tvActionAdd.setText("पैसे जोड़ें");
             binding.tvActionWithdraw.setText("निकासी");
             binding.tvActionRefer.setText("रेफर");
@@ -318,7 +318,7 @@ public class MainActivity extends AppCompatActivity {
             binding.tvGreeting.setText(R.string.greeting_user);
             binding.tvHeroTitle.setText(R.string.hero_title);
             binding.tvHeroSubtitle.setText(R.string.hero_subtitle);
-            binding.btnPlayNow.setText(R.string.play_now);
+            binding.tvPlayNowLabel.setText(R.string.play_now);
             binding.tvActionAdd.setText(R.string.action_add_cash);
             binding.tvActionWithdraw.setText(R.string.action_withdraw);
             binding.tvActionRefer.setText(R.string.action_refer);
@@ -330,28 +330,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_home);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_home) {
-                return true;
-            } else if (id == R.id.nav_chart) {
-                startActivity(new Intent(this, ChartActivity.class));
-                overridePendingTransition(0, 0);
-                return false;
-            } else if (id == R.id.nav_match) {
-                startActivity(new Intent(this, MatchActivity.class));
-                overridePendingTransition(0, 0);
-                return false;
-            } else if (id == R.id.nav_chat) {
-                SupportSheetHelper.show(this, binding.mainContent);
-                return false;
-            } else if (id == R.id.nav_share) {
-                startActivity(new Intent(this, ShareActivity.class));
-                return false;
-            }
-            return false;
-        });
+        BottomNav25DHelper.bind(this, binding.bottomNav25d.getRoot(), binding.mainContent, BottomNav25DHelper.TAB_HOME);
     }
 
     private void openWallet() {
@@ -376,7 +355,6 @@ public class MainActivity extends AppCompatActivity {
         String bal = DemoDataStore.formatRupees(DemoDataStore.getBalance());
         binding.tvTopBalance.setText(bal);
         binding.drawerContent.tvDrawerBalance.setText(bal);
-        binding.bottomNav.setSelectedItemId(R.id.nav_home);
 
         if (updateManager != null) {
             updateManager.onResume();

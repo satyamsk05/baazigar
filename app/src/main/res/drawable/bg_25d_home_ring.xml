@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cutout ring matching screen surface -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/md_theme_surface" />
+        </shape>
+    </item>
+    <!-- Subtle inner border -->
+    <item
+        android:bottom="2dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/lip_cta" />
+        </shape>
+    </item>
+</layer-list>

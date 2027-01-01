@@ -48,6 +48,30 @@
     <color name="market_ganesh_text">#1F1A00</color>
     <color name="market_desawar">#00796B</color>
 
+    <!-- 2.5D Tactile Lips & Highlights (Light) -->
+    <color name="lip_card">#CFDAD3</color>
+    <color name="bevel_top">#FFFFFF</color>
+    <color name="lip_dock">#C7D4CC</color>
+    <color name="hero_top">#DEF7E8</color>
+    <color name="hero_bottom">#BAE8CE</color>
+    <color name="lip_hero">#86C8A3</color>
+    <color name="cta_top">#18A868</color>
+    <color name="cta_bottom">#0D7A4C</color>
+    <color name="lip_cta">#084F31</color>
+    <color name="inset_edge">#D4DFD8</color>
+    <color name="tile_emerald_top">#24B975</color>
+    <color name="tile_emerald_bottom">#0E814F</color>
+    <color name="tile_emerald_lip">#085232</color>
+    <color name="tile_blue_top">#3B82F6</color>
+    <color name="tile_blue_bottom">#1D4ED8</color>
+    <color name="tile_blue_lip">#1E3A8A</color>
+    <color name="tile_purple_top">#8B5CF6</color>
+    <color name="tile_purple_bottom">#6D28D9</color>
+    <color name="tile_purple_lip">#4C1D95</color>
+    <color name="tile_peach_top">#FB923C</color>
+    <color name="tile_peach_bottom">#EA580C</color>
+    <color name="tile_peach_lip">#9A3412</color>
+
     <color name="icon_bg">#0D7A4C</color>
     <color name="transparent">#00000000</color>
 </resources>

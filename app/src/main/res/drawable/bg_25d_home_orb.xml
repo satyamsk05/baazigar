@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 2.5D thick bottom edge -->
+    <item android:top="4dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/lip_cta" />
+        </shape>
+    </item>
+    <!-- Glossy 2.5D dome gradient -->
+    <item android:bottom="4dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:endColor="@color/cta_bottom"
+                android:startColor="@color/cta_top" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#55FFFFFF" />
+        </shape>
+    </item>
+    <!-- Top specular crescent sheen -->
+    <item
+        android:bottom="26dp"
+        android:left="11dp"
+        android:right="11dp"
+        android:top="5dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:endColor="#00FFFFFF"
+                android:startColor="#48FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

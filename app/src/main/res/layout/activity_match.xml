@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical">
 
     <!-- Top Bar -->
@@ -412,23 +414,11 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Hairline divider above Bottom Nav -->
-    <View
+    <!-- Floating 2.5D Bottom Navigation Dock -->
+    <include
+        android:id="@+id/bottomNav25d"
+        layout="@layout/view_bottom_nav_25d"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/md_theme_outline_variant" />
-
-    <!-- Bottom Nav -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/md_theme_surface_card"
-        app:elevation="0dp"
-        app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
-        app:itemIconTint="@color/nav_item_color"
-        app:itemTextColor="@color/nav_item_color"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_nav_menu" />
+        android:layout_height="wrap_content" />
 
 </LinearLayout>
