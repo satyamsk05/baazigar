@@ -106,7 +106,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:background="@drawable/bg_group_single"
+                        android:background="@drawable/bg_inner_white"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingTop="14dp"
@@ -204,20 +204,20 @@
                             android:layout_height="52dp"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
-                            android:backgroundTint="@color/md_theme_surface_card"
+                            android:backgroundTint="@color/md_theme_surface"
                             android:fontFamily="sans-serif-medium"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:text="@string/action_withdraw"
                             android:textAllCaps="false"
-                            android:textColor="@color/md_theme_primary"
+                            android:textColor="@color/md_theme_on_surface"
                             android:textSize="15sp"
                             app:cornerRadius="26dp"
                             app:elevation="0dp"
                             app:icon="@drawable/ic_arrow_up"
                             app:iconGravity="textEnd"
                             app:iconPadding="6dp"
-                            app:iconTint="@color/md_theme_primary" />
+                            app:iconTint="@color/md_theme_on_surface" />
                     </LinearLayout>
             </LinearLayout>
 
@@ -246,16 +246,17 @@
                         android:orientation="horizontal">
 
                         <FrameLayout
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:background="@drawable/bg_version_badge">
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_inner_white">
 
                             <ImageView
                                 android:layout_width="18dp"
                                 android:layout_height="18dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_card" />
+                                android:src="@drawable/ic_card"
+                                app:tint="@color/accent_mint" />
                         </FrameLayout>
 
                         <TextView
@@ -301,7 +302,7 @@
                             android:layout_height="44dp"
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
-                            android:backgroundTint="@color/md_theme_surface_container"
+                            android:backgroundTint="@color/md_theme_surface"
                             android:fontFamily="sans-serif-medium"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
@@ -323,7 +324,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
-                            android:backgroundTint="@color/md_theme_surface_container"
+                            android:backgroundTint="@color/md_theme_surface"
                             android:fontFamily="sans-serif-medium"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
@@ -345,7 +346,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_marginEnd="4dp"
                             android:layout_weight="1"
-                            android:backgroundTint="@color/md_theme_primary_container"
+                            android:backgroundTint="@color/accent_sky_soft"
                             android:fontFamily="sans-serif-medium"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
@@ -354,7 +355,7 @@
                             android:paddingEnd="6dp"
                             android:text="+₹500"
                             android:textAllCaps="false"
-                            android:textColor="@color/md_theme_on_primary_container"
+                            android:textColor="@color/accent_sky"
                             android:textSize="13sp"
                             app:cornerRadius="22dp"
                             app:elevation="0dp" />
@@ -366,7 +367,7 @@
                             android:layout_height="44dp"
                             android:layout_marginStart="4dp"
                             android:layout_weight="1"
-                            android:backgroundTint="@color/md_theme_surface_container"
+                            android:backgroundTint="@color/md_theme_surface"
                             android:fontFamily="sans-serif-medium"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
@@ -396,14 +397,15 @@
                 <FrameLayout
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:background="@drawable/bg_circle_tonal">
+                    android:background="@drawable/bg_bento_tile">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_bolt" />
+                        android:src="@drawable/ic_bolt"
+                        app:tint="@color/accent_coral" />
                 </FrameLayout>
 
                 <TextView

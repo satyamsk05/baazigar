@@ -88,25 +88,22 @@
         android:orientation="horizontal"
         android:paddingStart="16dp">
 
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
             android:id="@+id/btnPickDate"
-            android:layout_width="58dp"
-            android:layout_height="74dp"
+            android:layout_width="56dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_bento_tile"
             android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            app:cardBackgroundColor="@color/md_theme_surface_card"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            android:focusable="true">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:layout_gravity="center"
                 android:contentDescription="@string/select_date_label"
-                android:src="@drawable/ic_calendar" />
-        </com.google.android.material.card.MaterialCardView>
+                android:src="@drawable/ic_calendar"
+                app:tint="@color/accent_sky" />
+        </FrameLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvDates"
@@ -132,14 +129,15 @@
         <FrameLayout
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:background="@drawable/bg_circle_tonal">
+            android:background="@drawable/bg_bento_tile">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_bolt" />
+                android:src="@drawable/ic_bolt"
+                app:tint="@color/accent_mint" />
         </FrameLayout>
 
         <TextView

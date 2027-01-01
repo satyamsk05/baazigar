@@ -22,7 +22,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.baazigar.app.databinding.ActivityChartBinding;
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.text.SimpleDateFormat;
@@ -138,11 +137,11 @@ public class ChartActivity extends AppCompatActivity {
             int onSurface = ContextCompat.getColor(h.itemView.getContext(), R.color.md_theme_on_surface);
             int onVariant = ContextCompat.getColor(h.itemView.getContext(), R.color.md_theme_on_surface_variant);
 
-            h.card.setCardBackgroundColor(selected ? primary : cardBg);
+            h.itemView.setBackgroundTintList(ColorStateList.valueOf(selected ? primary : cardBg));
             h.tvDayName.setTextColor(selected ? onPrimary : onVariant);
             h.tvDayNum.setTextColor(selected ? onPrimary : onSurface);
 
-            h.card.setOnClickListener(v -> {
+            h.itemView.setOnClickListener(v -> {
                 int prev = selectedIndex;
                 selectedIndex = h.getAdapterPosition();
                 if (selectedIndex == RecyclerView.NO_POSITION) {
@@ -160,13 +159,11 @@ public class ChartActivity extends AppCompatActivity {
         }
 
         final class VH extends RecyclerView.ViewHolder {
-            final MaterialCardView card;
             final TextView tvDayName;
             final TextView tvDayNum;
 
             VH(@NonNull View v) {
                 super(v);
-                card = (MaterialCardView) v;
                 tvDayName = v.findViewById(R.id.tvDayName);
                 tvDayNum = v.findViewById(R.id.tvDayNum);
             }

@@ -79,13 +79,13 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Tonal Wallet Row -->
+                    <!-- Soft Inner White Wallet Row -->
                     <LinearLayout
                         android:id="@+id/drawerWalletRow"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="16dp"
-                        android:background="@drawable/bg_tonal_box"
+                        android:background="@drawable/bg_inner_white"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
@@ -161,14 +161,15 @@
                         <FrameLayout
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@drawable/bg_circle_tonal">
+                            android:background="@drawable/bg_inner_white">
 
                             <ImageView
                                 android:layout_width="18dp"
                                 android:layout_height="18dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_person" />
+                                android:src="@drawable/ic_person"
+                                app:tint="@color/accent_sky" />
                         </FrameLayout>
 
                         <TextView
@@ -210,14 +211,15 @@
                         <FrameLayout
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@drawable/bg_circle_tonal">
+                            android:background="@drawable/bg_inner_white">
 
                             <ImageView
                                 android:layout_width="18dp"
                                 android:layout_height="18dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_doc" />
+                                android:src="@drawable/ic_doc"
+                                app:tint="@color/accent_lavender" />
                         </FrameLayout>
 
                         <TextView
@@ -259,7 +261,7 @@
                         <FrameLayout
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@drawable/bg_circle_tonal">
+                            android:background="@drawable/bg_inner_white">
 
                             <ImageView
                                 android:layout_width="22dp"
@@ -308,7 +310,7 @@
                         <FrameLayout
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@drawable/bg_circle_tonal">
+                            android:background="@drawable/bg_inner_white">
 
                             <ImageView
                                 android:layout_width="22dp"
@@ -357,14 +359,15 @@
                         <FrameLayout
                             android:layout_width="36dp"
                             android:layout_height="36dp"
-                            android:background="@drawable/bg_circle_tonal">
+                            android:background="@drawable/bg_inner_white">
 
                             <ImageView
                                 android:layout_width="18dp"
                                 android:layout_height="18dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_globe" />
+                                android:src="@drawable/ic_globe"
+                                app:tint="@color/accent_mint" />
                         </FrameLayout>
 
                         <TextView
@@ -545,13 +548,14 @@
         app:iconPadding="8dp"
         app:iconTint="@color/md_theme_on_primary_container" />
 
-    <!-- Logout -->
+    <!-- Soft Tonal Logout -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnLogout"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="10dp"
+        android:backgroundTint="@color/tone_red_bg"
         android:fontFamily="sans-serif-medium"
         android:insetTop="0dp"
         android:insetBottom="0dp"
@@ -559,12 +563,11 @@
         android:textAllCaps="false"
         android:textColor="@color/tone_red_fg"
         app:cornerRadius="24dp"
+        app:elevation="0dp"
         app:icon="@drawable/ic_logout"
         app:iconGravity="textEnd"
         app:iconPadding="8dp"
-        app:iconTint="@color/tone_red_fg"
-        app:strokeColor="@color/tone_red_fg"
-        app:strokeWidth="1dp" />
+        app:iconTint="@color/tone_red_fg" />
 
     <!-- Version -->
     <TextView

@@ -10,33 +10,37 @@
     android:paddingEnd="24dp"
     android:paddingBottom="14dp">
 
-    <!-- Compact Floating Frosted Pill Dock (Selfcare-pet style) -->
-    <LinearLayout
+    <!-- Compact Floating Pill Dock with SINGLE Gliding White Bubble -->
+    <FrameLayout
         android:id="@+id/navDockBar"
         android:layout_width="wrap_content"
         android:layout_height="60dp"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_nav_pill_dock"
         android:elevation="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="6dp"
-        android:paddingBottom="6dp">
+        android:padding="6dp">
 
-        <!-- HOME -->
-        <FrameLayout
-            android:id="@+id/navItemHome"
-            android:layout_width="48dp"
+        <!-- Single smoothly gliding white bubble (moves via translationX) -->
+        <View
+            android:id="@+id/navActiveBubble"
+            android:layout_width="52dp"
             android:layout_height="48dp"
-            android:clickable="true"
-            android:focusable="true">
+            android:background="@drawable/bg_nav_active_bubble"
+            android:elevation="2dp" />
+
+        <!-- 5 Fixed 52dp Icon Slots -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:elevation="4dp"
+            android:orientation="horizontal">
 
             <FrameLayout
-                android:id="@+id/navPillHome"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:id="@+id/navItemHome"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:id="@+id/navIconHome"
@@ -46,21 +50,13 @@
                     android:contentDescription="@string/nav_home"
                     android:src="@drawable/ic_home" />
             </FrameLayout>
-        </FrameLayout>
-
-        <!-- CHART -->
-        <FrameLayout
-            android:id="@+id/navItemChart"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:clickable="true"
-            android:focusable="true">
 
             <FrameLayout
-                android:id="@+id/navPillChart"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:id="@+id/navItemChart"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:id="@+id/navIconChart"
@@ -70,21 +66,13 @@
                     android:contentDescription="@string/nav_chart"
                     android:src="@drawable/ic_chart_outline" />
             </FrameLayout>
-        </FrameLayout>
-
-        <!-- MATCH -->
-        <FrameLayout
-            android:id="@+id/navItemMatch"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:clickable="true"
-            android:focusable="true">
 
             <FrameLayout
-                android:id="@+id/navPillMatch"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:id="@+id/navItemMatch"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:id="@+id/navIconMatch"
@@ -94,21 +82,13 @@
                     android:contentDescription="@string/nav_match"
                     android:src="@drawable/ic_match_outline" />
             </FrameLayout>
-        </FrameLayout>
-
-        <!-- CHAT -->
-        <FrameLayout
-            android:id="@+id/navItemChat"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:clickable="true"
-            android:focusable="true">
 
             <FrameLayout
-                android:id="@+id/navPillChat"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:id="@+id/navItemChat"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:id="@+id/navIconChat"
@@ -118,21 +98,13 @@
                     android:contentDescription="@string/nav_chat"
                     android:src="@drawable/ic_chat" />
             </FrameLayout>
-        </FrameLayout>
-
-        <!-- SHARE -->
-        <FrameLayout
-            android:id="@+id/navItemShare"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="6dp"
-            android:clickable="true"
-            android:focusable="true">
 
             <FrameLayout
-                android:id="@+id/navPillShare"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:id="@+id/navItemShare"
+                android:layout_width="52dp"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
                     android:id="@+id/navIconShare"
@@ -142,7 +114,7 @@
                     android:contentDescription="@string/nav_share"
                     android:src="@drawable/ic_share" />
             </FrameLayout>
-        </FrameLayout>
-    </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 
 </FrameLayout>

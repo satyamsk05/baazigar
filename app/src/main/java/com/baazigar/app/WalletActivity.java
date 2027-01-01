@@ -155,7 +155,7 @@ public class WalletActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             DemoDataStore.WalletTxn txn = items.get(position);
-            h.container.setBackgroundResource(DemoDataStore.groupedBackgroundRes(position, items.size()));
+            h.container.setBackgroundResource(R.drawable.bg_bento_tile);
             h.tvTitle.setText(txn.title);
             h.tvId.setText(txn.txnId);
             h.tvTime.setText(txn.timestamp);

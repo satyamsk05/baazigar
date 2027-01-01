@@ -45,8 +45,8 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="@color/md_theme_surface_container"
-        app:cardCornerRadius="22dp"
+        app:cardBackgroundColor="@color/md_theme_surface_card"
+        app:cardCornerRadius="24dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp">
 
@@ -60,7 +60,7 @@
             <FrameLayout
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:background="@drawable/bg_pill_white">
+                android:background="@drawable/bg_inner_white">
 
                 <ImageView
                     android:layout_width="28dp"
@@ -111,8 +111,8 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="@color/md_theme_surface_container"
-        app:cardCornerRadius="22dp"
+        app:cardBackgroundColor="@color/md_theme_surface_card"
+        app:cardCornerRadius="24dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp">
 
@@ -126,7 +126,7 @@
             <FrameLayout
                 android:layout_width="46dp"
                 android:layout_height="46dp"
-                android:background="@drawable/bg_pill_white">
+                android:background="@drawable/bg_inner_white">
 
                 <ImageView
                     android:layout_width="28dp"

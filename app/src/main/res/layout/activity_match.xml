@@ -186,7 +186,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="48dp"
                                 android:layout_marginTop="6dp"
-                                android:background="@drawable/bg_tonal_box"
+                                android:background="@drawable/bg_inner_white"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackground"
@@ -234,7 +234,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="48dp"
                                 android:layout_marginTop="6dp"
-                                android:background="@drawable/bg_tonal_box"
+                                android:background="@drawable/bg_inner_white"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackground"
@@ -277,7 +277,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="50dp"
                         android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_tonal_box"
+                        android:background="@drawable/bg_inner_white"
                         android:clickable="true"
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground"
@@ -379,14 +379,15 @@
                         android:id="@+id/bellBg"
                         android:layout_width="64dp"
                         android:layout_height="64dp"
-                        android:background="@drawable/bg_circle_secondary">
+                        android:background="@drawable/bg_inner_white">
 
                         <ImageView
                             android:layout_width="30dp"
                             android:layout_height="30dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_bell" />
+                            android:src="@drawable/ic_bell"
+                            app:tint="@color/accent_lavender" />
                     </FrameLayout>
 
                     <TextView

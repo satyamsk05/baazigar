@@ -279,16 +279,15 @@ public class MarketPlayActivity extends AppCompatActivity {
 
             h.tvNum.setText(key);
             if (selected) {
-                h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.md_theme_primary_container));
-                h.card.setStrokeColor(ContextCompat.getColor(host, R.color.md_theme_primary));
-                h.card.setStrokeWidth((int) (1.5f * host.getResources().getDisplayMetrics().density));
+                h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.accent_sky_soft));
+                h.card.setStrokeWidth(0);
                 h.tvNum.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_primary_container));
                 h.tvAmt.setVisibility(View.VISIBLE);
+                h.tvAmt.setTextColor(ContextCompat.getColor(host, R.color.accent_sky));
                 h.tvAmt.setText("₹" + amt);
             } else {
                 h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.md_theme_surface_card));
-                h.card.setStrokeColor(ContextCompat.getColor(host, R.color.md_theme_outline_variant));
-                h.card.setStrokeWidth((int) (1f * host.getResources().getDisplayMetrics().density));
+                h.card.setStrokeWidth(0);
                 h.tvNum.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_surface));
                 h.tvAmt.setVisibility(View.GONE);
             }

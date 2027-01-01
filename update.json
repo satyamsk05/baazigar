@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "1.4.0",
-  "title": "New Scenic Soft UI",
-  "message": "Complete soft pastel scenic redesign: sky & meadow header, waving mascot, clean bento sheet, and compact floating pill bottom nav dock",
+  "versionCode": 12,
+  "versionName": "1.5.0",
+  "title": "Soft UI Everywhere + Smooth Dock",
+  "message": "Soft borderless bento feel applied across all tabs & screens, plus single gliding bottom nav dock with zero jitter on tap & swipe",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }

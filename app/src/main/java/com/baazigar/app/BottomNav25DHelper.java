@@ -38,7 +38,7 @@ public final class BottomNav25DHelper {
         View itemShare = dockRoot.findViewById(R.id.navItemShare);
 
         applyTabState(
-                dockRoot.findViewById(R.id.navPillHome),
+                dockRoot.findViewById(R.id.navItemHome),
                 dockRoot.findViewById(R.id.navIconHome),
                 R.drawable.ic_home,
                 R.drawable.ic_home_outline,
@@ -47,7 +47,7 @@ public final class BottomNav25DHelper {
                 inactiveIconColor
         );
         applyTabState(
-                dockRoot.findViewById(R.id.navPillChart),
+                dockRoot.findViewById(R.id.navItemChart),
                 dockRoot.findViewById(R.id.navIconChart),
                 R.drawable.ic_chart_filled,
                 R.drawable.ic_chart_outline,
@@ -56,7 +56,7 @@ public final class BottomNav25DHelper {
                 inactiveIconColor
         );
         applyTabState(
-                dockRoot.findViewById(R.id.navPillMatch),
+                dockRoot.findViewById(R.id.navItemMatch),
                 dockRoot.findViewById(R.id.navIconMatch),
                 R.drawable.ic_match,
                 R.drawable.ic_match_outline,
@@ -65,7 +65,7 @@ public final class BottomNav25DHelper {
                 inactiveIconColor
         );
         applyTabState(
-                dockRoot.findViewById(R.id.navPillChat),
+                dockRoot.findViewById(R.id.navItemChat),
                 dockRoot.findViewById(R.id.navIconChat),
                 R.drawable.ic_chat_filled,
                 R.drawable.ic_chat,
@@ -74,7 +74,7 @@ public final class BottomNav25DHelper {
                 inactiveIconColor
         );
         applyTabState(
-                dockRoot.findViewById(R.id.navPillShare),
+                dockRoot.findViewById(R.id.navItemShare),
                 dockRoot.findViewById(R.id.navIconShare),
                 R.drawable.ic_share,
                 R.drawable.ic_share,
@@ -110,7 +110,7 @@ public final class BottomNav25DHelper {
     }
 
     private static void applyTabState(
-            FrameLayout pill,
+            View pill,
             ImageView icon,
             int activeIcon,
             int inactiveIcon,
@@ -118,19 +118,7 @@ public final class BottomNav25DHelper {
             int activeColor,
             int inactiveColor
     ) {
-        if (active) {
-            pill.setBackgroundResource(R.drawable.bg_nav_active_bubble);
-            pill.setElevation(2f * pill.getResources().getDisplayMetrics().density);
-            icon.setImageResource(activeIcon);
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(activeColor));
-            pill.animate().scaleX(1.06f).scaleY(1.06f).setDuration(140)
-                    .withEndAction(() -> pill.animate().scaleX(1f).scaleY(1f).setDuration(120).start())
-                    .start();
-        } else {
-            pill.setBackground(null);
-            pill.setElevation(0f);
-            icon.setImageResource(inactiveIcon);
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(inactiveColor));
-        }
+        icon.setImageResource(active ? activeIcon : inactiveIcon);
+        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(active ? activeColor : inactiveColor));
     }
 }

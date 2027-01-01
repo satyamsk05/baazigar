@@ -131,14 +131,15 @@
                 <FrameLayout
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:background="@drawable/bg_circle_tonal">
+                    android:background="@drawable/bg_bento_tile">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_bolt" />
+                        android:src="@drawable/ic_bolt"
+                        app:tint="@color/accent_mint" />
                 </FrameLayout>
 
                 <TextView
