@@ -141,6 +141,13 @@
     <string name="bahar_label">BAHAR</string>
     <string name="clear_selection">Clear</string>
     <string name="enter_demo_amount">Demo amount (₹)</string>
+    <string name="set_label">Set</string>
+    <string name="undo_label">Undo</string>
+    <string name="amount_max_error">Max demo amount is ₹5,000</string>
+    <string name="available_demo_balance_fmt">Available demo balance: %1$s</string>
+    <string name="balance_after_label">Balance after</string>
+    <string name="entries_cleared_msg">Entries cleared</string>
+    <string name="recent_cleared_msg">Recent games cleared</string>
 
     <!-- Live Results -->
     <string name="live_results_title">Live Results</string>

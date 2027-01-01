@@ -143,6 +143,53 @@ public class MarketPlayViewModel extends ViewModel {
         return list;
     }
 
+    public static final class Snapshot {
+        final HashMap<String, Integer> jodi;
+        final HashMap<String, Integer> crossing;
+        final HashMap<String, Integer> haroof;
+        final String crossingDigits;
+        final String crossingAmt;
+        final boolean crossingJoda;
+
+        Snapshot(
+                HashMap<String, Integer> jodi,
+                HashMap<String, Integer> crossing,
+                HashMap<String, Integer> haroof,
+                String crossingDigits,
+                String crossingAmt,
+                boolean crossingJoda
+        ) {
+            this.jodi = jodi;
+            this.crossing = crossing;
+            this.haroof = haroof;
+            this.crossingDigits = crossingDigits;
+            this.crossingAmt = crossingAmt;
+            this.crossingJoda = crossingJoda;
+        }
+    }
+
+    @NonNull
+    public Snapshot takeSnapshot() {
+        return new Snapshot(
+                copyMap(KEY_JODI),
+                copyMap(KEY_CROSSING),
+                copyMap(KEY_HAROOF),
+                getCrossingDigits(),
+                getCrossingAmountText(),
+                isCrossingWithJoda()
+        );
+    }
+
+    public void restoreSnapshot(@NonNull Snapshot s) {
+        state.set(KEY_JODI, new HashMap<>(s.jodi));
+        state.set(KEY_CROSSING, new HashMap<>(s.crossing));
+        state.set(KEY_HAROOF, new HashMap<>(s.haroof));
+        state.set(KEY_CROSSING_DIGITS, s.crossingDigits);
+        state.set(KEY_CROSSING_AMT, s.crossingAmt);
+        state.set(KEY_CROSSING_JODA, s.crossingJoda);
+        notifyDataChanged();
+    }
+
     public void clearAll() {
         state.set(KEY_JODI, new HashMap<String, Integer>());
         state.set(KEY_CROSSING, new HashMap<String, Integer>());

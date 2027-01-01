@@ -354,7 +354,7 @@ public class MainActivity extends AppCompatActivity {
 
         String pending = DemoDataStore.consumePendingBannerMessage();
         if (pending != null) {
-            Snackbar.make(binding.mainContent, pending, Snackbar.LENGTH_SHORT).show();
+            showAnchoredSnackbar(pending);
         }
 
         if (updateManager != null) {
@@ -373,13 +373,30 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    public void showAnchoredSnackbar(@NonNull CharSequence message) {
+        Snackbar.make(binding.mainContent, message, Snackbar.LENGTH_SHORT)
+                .setAnchorView(binding.bottomNav25d.navDockWrapper)
+                .show();
+    }
+
+    public void showAnchoredSnackbar(
+            @NonNull CharSequence message,
+            @NonNull CharSequence actionLabel,
+            @NonNull View.OnClickListener action
+    ) {
+        Snackbar.make(binding.mainContent, message, Snackbar.LENGTH_LONG)
+                .setAnchorView(binding.bottomNav25d.navDockWrapper)
+                .setAction(actionLabel, action)
+                .show();
+    }
+
     private void runUpdateCheck(boolean manual) {
         lastCheckTimestamp = System.currentTimeMillis();
         updateManager.checkForUpdates(manual, new GitHubUpdateManager.CheckCallback() {
             @Override
             public void onChecking() {
                 if (manual) {
-                    Snackbar.make(binding.mainContent, R.string.update_checking, Snackbar.LENGTH_SHORT).show();
+                    showAnchoredSnackbar(getString(R.string.update_checking));
                 }
             }
 
@@ -391,18 +408,14 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onUpToDate(@NonNull String currentVersion) {
                 if (manual) {
-                    Snackbar.make(
-                            binding.mainContent,
-                            getString(R.string.update_up_to_date, currentVersion),
-                            Snackbar.LENGTH_SHORT
-                    ).show();
+                    showAnchoredSnackbar(getString(R.string.update_up_to_date, currentVersion));
                 }
             }
 
             @Override
             public void onError(@NonNull String message) {
                 if (manual) {
-                    Snackbar.make(binding.mainContent, message, Snackbar.LENGTH_SHORT).show();
+                    showAnchoredSnackbar(message);
                 }
             }
         });

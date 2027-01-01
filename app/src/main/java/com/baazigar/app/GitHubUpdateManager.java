@@ -95,6 +95,9 @@ public class GitHubUpdateManager {
                         return;
                     }
                     if (result != null && result.versionCode > BuildConfig.VERSION_CODE) {
+                        if (!manual && !result.forceUpdate && DemoDataStore.isUpdateDismissedToday()) {
+                            return;
+                        }
                         if (callback != null) {
                             callback.onUpdateFound(result);
                         }
@@ -349,6 +352,7 @@ public class GitHubUpdateManager {
         } else {
             btnLater.setOnClickListener(v -> {
                 cancelRequested.set(true);
+                DemoDataStore.markUpdateLaterToday();
                 dialog.dismiss();
             });
         }

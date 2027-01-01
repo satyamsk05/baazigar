@@ -99,10 +99,18 @@ public class WalletActivity extends AppCompatActivity {
 
     private void quickAdd(int amount) {
         int prev = DemoDataStore.getBalance();
-        DemoDataStore.addDemoCash(amount);
+        String txnId = DemoDataStore.addDemoCash(amount);
         AnimUtils.animateRupees(binding.tvAvailableBalance, prev, DemoDataStore.getBalance());
         rebuildVisibleTransactions();
-        Snackbar.make(binding.root, "Demo +" + DemoDataStore.formatRupees(amount) + " added", Snackbar.LENGTH_SHORT).show();
+        Snackbar.make(binding.root, "DEMO: +" + DemoDataStore.formatRupees(amount) + " added", Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo_label, v -> {
+                    int beforeUndo = DemoDataStore.getBalance();
+                    if (DemoDataStore.undoDemoRecharge(txnId, amount)) {
+                        AnimUtils.animateRupees(binding.tvAvailableBalance, beforeUndo, DemoDataStore.getBalance());
+                        rebuildVisibleTransactions();
+                    }
+                })
+                .show();
     }
 
     private void applyFilter(int filter) {

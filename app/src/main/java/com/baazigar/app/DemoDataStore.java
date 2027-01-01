@@ -136,6 +136,7 @@ public final class DemoDataStore {
     private static final String KEY_RECENT_CLEARED = "recent_cleared";
     private static final String KEY_HINDI = "is_hindi";
     private static final String KEY_THEME_MODE = "theme_mode";
+    private static final String KEY_UPDATE_LATER_DATE = "update_later_date";
 
     private static SharedPreferences prefs;
     private static boolean initialized = false;
@@ -352,17 +353,46 @@ public final class DemoDataStore {
         AppCompatDelegate.setDefaultNightMode(mode);
     }
 
-    public static void addDemoCash(int amount) {
+    public static String addDemoCash(int amount) {
         balance += amount;
+        String txnId = "Demo - " + UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         transactions.add(0, new WalletTxn(
                 "Demo Recharge",
-                "Demo - " + UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                txnId,
                 currentTime(),
                 amount,
                 true,
                 TYPE_RECHARGE
         ));
         saveWallet();
+        return txnId;
+    }
+
+    public static boolean undoDemoRecharge(@NonNull String txnId, int amount) {
+        for (int i = 0; i < transactions.size(); i++) {
+            WalletTxn t = transactions.get(i);
+            if (txnId.equals(t.txnId) && t.amount == amount && TYPE_RECHARGE.equals(t.type)) {
+                transactions.remove(i);
+                balance = Math.max(0, balance - amount);
+                saveWallet();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void markUpdateLaterToday() {
+        if (prefs != null) {
+            prefs.edit().putString(KEY_UPDATE_LATER_DATE, currentDateIso()).apply();
+        }
+    }
+
+    public static boolean isUpdateDismissedToday() {
+        if (prefs == null) {
+            return false;
+        }
+        String saved = prefs.getString(KEY_UPDATE_LATER_DATE, "");
+        return currentDateIso().equals(saved);
     }
 
     public static boolean withdrawDemoCash(int amount) {
@@ -459,6 +489,14 @@ public final class DemoDataStore {
         recentGames.clear();
         if (prefs != null) {
             prefs.edit().putBoolean(KEY_RECENT_CLEARED, true).apply();
+        }
+    }
+
+    public static void restoreRecentGames(@NonNull List<GameItem> snapshot) {
+        recentGames.clear();
+        recentGames.addAll(snapshot);
+        if (prefs != null) {
+            prefs.edit().putBoolean(KEY_RECENT_CLEARED, false).apply();
         }
     }
 

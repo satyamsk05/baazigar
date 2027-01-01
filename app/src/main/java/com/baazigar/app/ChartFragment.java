@@ -1,6 +1,5 @@
 package com.baazigar.app;
 
-import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -16,6 +15,9 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.DateValidatorPointBackward;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.text.SimpleDateFormat;
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class ChartFragment extends Fragment {
 
@@ -108,9 +111,24 @@ public class ChartFragment extends Fragment {
     }
 
     private void showDatePicker() {
-        DatePickerDialog dialog = new DatePickerDialog(requireContext(), (view, year, month, day) -> {
+        CalendarConstraints constraints = new CalendarConstraints.Builder()
+                .setValidator(DateValidatorPointBackward.now())
+                .build();
+        Calendar utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        utcCal.clear();
+        utcCal.set(selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH));
+
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(R.string.select_date_label)
+                .setSelection(utcCal.getTimeInMillis())
+                .setCalendarConstraints(constraints)
+                .build();
+
+        picker.addOnPositiveButtonClickListener(selection -> {
+            Calendar pickedUtc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            pickedUtc.setTimeInMillis(selection);
             Calendar picked = Calendar.getInstance();
-            picked.set(year, month, day);
+            picked.set(pickedUtc.get(Calendar.YEAR), pickedUtc.get(Calendar.MONTH), pickedUtc.get(Calendar.DAY_OF_MONTH));
             selectedDate = (Calendar) picked.clone();
 
             // Keep today at index 0 and past 6 days intact; add custom older date at end
@@ -134,9 +152,8 @@ public class ChartFragment extends Fragment {
                 rvDates.smoothScrollToPosition(existingIdx);
             }
             updateSelectedDateUi();
-        }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH), selectedDate.get(Calendar.DAY_OF_MONTH));
-        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
-        dialog.show();
+        });
+        picker.show(getParentFragmentManager(), "chart_date_picker");
     }
 
     private void updateSelectedDateUi() {
@@ -240,9 +257,14 @@ public class ChartFragment extends Fragment {
             }
 
             AnimUtils.attachPressScale(h.itemView);
-            h.itemView.setOnClickListener(v ->
-                    Snackbar.make(rootView, item.name + " • " + tvSelectedDate.getText(), Snackbar.LENGTH_SHORT).show()
-            );
+            h.itemView.setOnClickListener(v -> {
+                String msg = item.name + " • " + tvSelectedDate.getText();
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).showAnchoredSnackbar(msg);
+                } else {
+                    Snackbar.make(rootView, msg, Snackbar.LENGTH_SHORT).show();
+                }
+            });
         }
 
         @Override public int getItemCount() { return items.size(); }

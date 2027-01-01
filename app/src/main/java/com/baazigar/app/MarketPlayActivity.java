@@ -1,5 +1,6 @@
 package com.baazigar.app;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -7,13 +8,13 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -33,11 +34,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.baazigar.app.databinding.ActivityMarketPlayBinding;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -135,7 +139,14 @@ public class MarketPlayActivity extends AppCompatActivity {
 
         viewModel.getRefreshVersion().observe(this, v -> updateTotal());
 
-        binding.btnClearAll.setOnClickListener(v -> viewModel.clearAll());
+        binding.btnClearAll.setOnClickListener(v -> {
+            MarketPlayViewModel.Snapshot snapshot = viewModel.takeSnapshot();
+            viewModel.clearAll();
+            Snackbar.make(binding.root, R.string.entries_cleared_msg, Snackbar.LENGTH_LONG)
+                    .setAnchorView(binding.bottomSummaryBar)
+                    .setAction(R.string.undo_label, undoView -> viewModel.restoreSnapshot(snapshot))
+                    .show();
+        });
         binding.btnSaveDemo.setOnClickListener(v -> confirmDemoSave());
         updateTotal();
     }
@@ -146,7 +157,7 @@ public class MarketPlayActivity extends AppCompatActivity {
         binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
         String pending = DemoDataStore.consumePendingBannerMessage();
         if (pending != null) {
-            Snackbar.make(binding.root, pending, Snackbar.LENGTH_SHORT).show();
+            showAnchoredSnackbar(pending);
         }
         updateMarketStatusUi();
         clockHandler.removeCallbacks(clockRunnable);
@@ -202,9 +213,15 @@ public class MarketPlayActivity extends AppCompatActivity {
         binding.btnSaveDemo.setText(closed ? R.string.market_closed_label : R.string.save_demo_entry);
     }
 
+    private void showAnchoredSnackbar(@NonNull CharSequence msg) {
+        Snackbar.make(binding.root, msg, Snackbar.LENGTH_SHORT)
+                .setAnchorView(binding.bottomSummaryBar)
+                .show();
+    }
+
     private void confirmDemoSave() {
         if (isCurrentMarketClosed()) {
-            Snackbar.make(binding.root, R.string.market_closed_toast, Snackbar.LENGTH_SHORT).show();
+            showAnchoredSnackbar(getString(R.string.market_closed_toast));
             return;
         }
         int totalToSave = viewModel.getTotalAmount();
@@ -215,72 +232,184 @@ public class MarketPlayActivity extends AppCompatActivity {
         List<DemoDataStore.DemoEntry> entries = viewModel.buildEntryList(marketName);
         int balanceAfter = DemoDataStore.getBalance() - totalToSave;
 
-        String msg = getString(R.string.demo_mode_note) + "\n\n"
-                + entries.size() + " demo entries • Total " + DemoDataStore.formatRupees(totalToSave)
-                + "\nBalance after: " + DemoDataStore.formatRupees(Math.max(0, balanceAfter));
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.sheet_save_confirm, null, false);
+        TextView tvTitle = view.findViewById(R.id.tvConfirmTitle);
+        RecyclerView rv = view.findViewById(R.id.rvConfirmEntries);
+        TextView tvTotal = view.findViewById(R.id.tvConfirmTotal);
+        TextView tvBalanceAfter = view.findViewById(R.id.tvConfirmBalanceAfter);
+        MaterialButton btnCancel = view.findViewById(R.id.btnConfirmCancel);
+        MaterialButton btnSave = view.findViewById(R.id.btnConfirmSave);
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(marketName + " (DEMO)")
-                .setMessage(msg)
-                .setPositiveButton(R.string.save_demo_entry, (d, w) -> {
-                    if (isCurrentMarketClosed()) {
-                        Snackbar.make(binding.root, R.string.market_closed_toast, Snackbar.LENGTH_SHORT).show();
-                        return;
-                    }
-                    if (DemoDataStore.recordDemoEntries(marketName, entries, totalToSave)) {
-                        binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
-                        viewModel.clearAll();
-                        Snackbar.make(
-                                binding.root,
-                                "Saved " + entries.size() + " demo entries (" + DemoDataStore.formatRupees(totalToSave) + ")",
-                                Snackbar.LENGTH_LONG
-                        ).show();
-                    } else {
-                        Snackbar.make(binding.root, "Insufficient demo balance", Snackbar.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton(R.string.update_cancel, null)
-                .show();
+        tvTitle.setText(marketName + " • " + entries.size());
+        rv.setLayoutManager(new LinearLayoutManager(this));
+        rv.setAdapter(new ConfirmEntryAdapter(entries));
+        tvTotal.setText(DemoDataStore.formatRupees(totalToSave));
+        tvBalanceAfter.setText(DemoDataStore.formatRupees(balanceAfter));
+        if (balanceAfter < 0) {
+            tvBalanceAfter.setTextColor(ContextCompat.getColor(this, R.color.tone_red_fg));
+            btnSave.setEnabled(false);
+            btnSave.setAlpha(0.5f);
+        }
+
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        btnSave.setOnClickListener(v -> {
+            sheet.dismiss();
+            if (isCurrentMarketClosed()) {
+                showAnchoredSnackbar(getString(R.string.market_closed_toast));
+                return;
+            }
+            if (DemoDataStore.recordDemoEntries(marketName, entries, totalToSave)) {
+                binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
+                viewModel.clearAll();
+                Snackbar.make(
+                        binding.root,
+                        "Saved " + entries.size() + " demo entries (" + DemoDataStore.formatRupees(totalToSave) + ")",
+                        Snackbar.LENGTH_LONG
+                ).setAnchorView(binding.bottomSummaryBar).show();
+            } else {
+                showAnchoredSnackbar("Insufficient demo balance");
+            }
+        });
+
+        sheet.setContentView(view);
+        sheet.show();
     }
 
     void showAmountDialog(@NonNull String label, int existing, @NonNull OnAmountPicked callback) {
         if (isCurrentMarketClosed()) {
-            Snackbar.make(binding.root, R.string.market_closed_toast, Snackbar.LENGTH_SHORT).show();
+            showAnchoredSnackbar(getString(R.string.market_closed_toast));
             return;
         }
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint(R.string.enter_demo_amount);
-        if (existing > 0) {
-            input.setText(String.valueOf(existing));
-            input.setSelection(input.getText().length());
-        }
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        FrameLayout box = new FrameLayout(this);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(input);
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.sheet_amount_entry, null, false);
+        TextView tvTitle = view.findViewById(R.id.tvAmountSheetTitle);
+        TextView tvBal = view.findViewById(R.id.tvAvailableDemoBalance);
+        TextInputLayout til = view.findViewById(R.id.tilSheetAmount);
+        TextInputEditText et = view.findViewById(R.id.etSheetAmount);
+        MaterialButton chip10 = view.findViewById(R.id.chip10);
+        MaterialButton chip50 = view.findViewById(R.id.chip50);
+        MaterialButton chip100 = view.findViewById(R.id.chip100);
+        MaterialButton chip500 = view.findViewById(R.id.chip500);
+        MaterialButton btnClear = view.findViewById(R.id.btnSheetClear);
+        MaterialButton btnCancel = view.findViewById(R.id.btnSheetCancel);
+        MaterialButton btnSet = view.findViewById(R.id.btnSheetSet);
 
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
-                .setTitle(label + " • DEMO")
-                .setView(box)
-                .setPositiveButton("Set", (d, w) -> {
-                    String raw = input.getText().toString().trim();
-                    if (raw.isEmpty()) {
-                        callback.onPicked(0);
-                        return;
-                    }
-                    try {
-                        int amt = Math.min(5000, Math.max(0, Integer.parseInt(raw)));
-                        callback.onPicked(amt);
-                    } catch (NumberFormatException ignored) {
-                    }
-                })
-                .setNegativeButton(R.string.update_cancel, null);
-
+        tvTitle.setText(label);
+        tvBal.setText(getString(R.string.available_demo_balance_fmt, DemoDataStore.formatRupees(DemoDataStore.getBalance())));
         if (existing > 0) {
-            builder.setNeutralButton(R.string.clear_selection, (d, w) -> callback.onPicked(0));
+            et.setText(String.valueOf(existing));
+            et.setSelection(et.getText().length());
+            btnClear.setVisibility(View.VISIBLE);
         }
-        builder.show();
+
+        View.OnClickListener chipClick = v -> {
+            til.setError(null);
+            String val = v == chip10 ? "10" : v == chip50 ? "50" : v == chip100 ? "100" : "500";
+            et.setText(val);
+            et.setSelection(val.length());
+        };
+        chip10.setOnClickListener(chipClick);
+        chip50.setOnClickListener(chipClick);
+        chip100.setOnClickListener(chipClick);
+        chip500.setOnClickListener(chipClick);
+
+        et.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String raw = s.toString().trim();
+                if (raw.isEmpty()) {
+                    til.setError(null);
+                    return;
+                }
+                try {
+                    int v = Integer.parseInt(raw);
+                    til.setError(v > 5000 ? getString(R.string.amount_max_error) : null);
+                } catch (NumberFormatException e) {
+                    til.setError(getString(R.string.amount_max_error));
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        btnClear.setOnClickListener(v -> {
+            callback.onPicked(0);
+            sheet.dismiss();
+        });
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        btnSet.setOnClickListener(v -> {
+            String raw = et.getText() != null ? et.getText().toString().trim() : "";
+            if (raw.isEmpty()) {
+                callback.onPicked(0);
+                sheet.dismiss();
+                return;
+            }
+            try {
+                int amt = Integer.parseInt(raw);
+                if (amt > 5000) {
+                    til.setError(getString(R.string.amount_max_error));
+                    return;
+                }
+                callback.onPicked(Math.max(0, amt));
+                sheet.dismiss();
+            } catch (NumberFormatException e) {
+                til.setError(getString(R.string.amount_max_error));
+            }
+        });
+
+        sheet.setContentView(view);
+        if (sheet.getWindow() != null) {
+            sheet.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        sheet.setOnShowListener(d -> et.post(() -> {
+            et.requestFocus();
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT);
+            }
+        }));
+        sheet.show();
+    }
+
+    private static final class ConfirmEntryAdapter extends RecyclerView.Adapter<ConfirmEntryAdapter.VH> {
+        private final List<DemoDataStore.DemoEntry> items;
+
+        ConfirmEntryAdapter(List<DemoDataStore.DemoEntry> items) {
+            this.items = items;
+        }
+
+        @NonNull
+        @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_confirm_entry, parent, false);
+            return new VH(v);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int position) {
+            DemoDataStore.DemoEntry e = items.get(position);
+            h.tvNum.setText(e.number);
+            h.tvType.setText(e.type);
+            h.tvAmt.setText(DemoDataStore.formatRupees(e.amount));
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        static final class VH extends RecyclerView.ViewHolder {
+            final TextView tvNum;
+            final TextView tvType;
+            final TextView tvAmt;
+
+            VH(@NonNull View v) {
+                super(v);
+                tvNum = v.findViewById(R.id.tvConfirmNumber);
+                tvType = v.findViewById(R.id.tvConfirmType);
+                tvAmt = v.findViewById(R.id.tvConfirmAmt);
+            }
+        }
     }
 
     interface OnAmountPicked {

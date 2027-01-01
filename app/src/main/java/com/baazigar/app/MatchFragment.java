@@ -1,12 +1,12 @@
 package com.baazigar.app;
 
-import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +17,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.DateValidatorPointBackward;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -25,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class MatchFragment extends Fragment {
 
@@ -36,6 +40,7 @@ public class MatchFragment extends Fragment {
     private TextView tvSelectedGame;
     private TextView tvSelectedType;
     private TextView tvSelectedDate;
+    private ImageView btnClearDate;
     private View emptyStateCard;
     private TextView tvEmptyMatchTitle;
     private TextView tvEmptyMatchSub;
@@ -66,6 +71,7 @@ public class MatchFragment extends Fragment {
         tvSelectedGame = rootView.findViewById(R.id.tvSelectedGame);
         tvSelectedType = rootView.findViewById(R.id.tvSelectedType);
         tvSelectedDate = rootView.findViewById(R.id.tvSelectedDate);
+        btnClearDate = rootView.findViewById(R.id.btnClearDate);
         emptyStateCard = rootView.findViewById(R.id.emptyStateCard);
         tvEmptyMatchTitle = rootView.findViewById(R.id.tvEmptyMatchTitle);
         tvEmptyMatchSub = rootView.findViewById(R.id.tvEmptyMatchSub);
@@ -89,9 +95,20 @@ public class MatchFragment extends Fragment {
         pickGame.setOnClickListener(v -> showGamePicker());
         pickType.setOnClickListener(v -> showTypePicker());
         pickDate.setOnClickListener(v -> showDatePicker());
+        btnClearDate.setOnClickListener(v -> {
+            selectedDateFilter = "";
+            tvSelectedDate.setText(R.string.all_dates_label);
+            btnClearDate.setVisibility(View.GONE);
+            applyEntryFilter();
+        });
         btnFindMatch.setOnClickListener(v -> {
             applyEntryFilter();
-            Snackbar.make(rootView, "Showing " + visibleEntries.size() + " demo entries", Snackbar.LENGTH_SHORT).show();
+            String msg = "Showing " + visibleEntries.size() + " demo entries";
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).showAnchoredSnackbar(msg);
+            } else {
+                Snackbar.make(rootView, msg, Snackbar.LENGTH_SHORT).show();
+            }
         });
 
         entryAdapter = new EntryAdapter(visibleEntries);
@@ -193,19 +210,29 @@ public class MatchFragment extends Fragment {
     }
 
     private void showDatePicker() {
-        DatePickerDialog dialog = new DatePickerDialog(requireContext(), (view, y, m, d) -> {
-            pickerDate.set(y, m, d);
+        CalendarConstraints constraints = new CalendarConstraints.Builder()
+                .setValidator(DateValidatorPointBackward.now())
+                .build();
+        Calendar utcCal = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        utcCal.clear();
+        utcCal.set(pickerDate.get(Calendar.YEAR), pickerDate.get(Calendar.MONTH), pickerDate.get(Calendar.DAY_OF_MONTH));
+
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(R.string.select_date_label)
+                .setSelection(utcCal.getTimeInMillis())
+                .setCalendarConstraints(constraints)
+                .build();
+
+        picker.addOnPositiveButtonClickListener(selection -> {
+            Calendar pickedUtc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            pickedUtc.setTimeInMillis(selection);
+            pickerDate.set(pickedUtc.get(Calendar.YEAR), pickedUtc.get(Calendar.MONTH), pickedUtc.get(Calendar.DAY_OF_MONTH));
             selectedDateFilter = isoFmt.format(pickerDate.getTime());
             tvSelectedDate.setText(selectedDateFilter);
-            applyEntryFilter();
-        }, pickerDate.get(Calendar.YEAR), pickerDate.get(Calendar.MONTH), pickerDate.get(Calendar.DAY_OF_MONTH));
-        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
-        dialog.setButton(DatePickerDialog.BUTTON_NEUTRAL, getString(R.string.all_dates_label), (d, w) -> {
-            selectedDateFilter = "";
-            tvSelectedDate.setText(R.string.all_dates_label);
+            btnClearDate.setVisibility(View.VISIBLE);
             applyEntryFilter();
         });
-        dialog.show();
+        picker.show(getParentFragmentManager(), "match_date_picker");
     }
 
     private static final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.VH> {

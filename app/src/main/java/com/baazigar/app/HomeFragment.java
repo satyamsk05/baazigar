@@ -120,7 +120,7 @@ public class HomeFragment extends Fragment {
             if ("Markets".equals(item.title)) {
                 openSlide(new Intent(requireContext(), MarketsActivity.class));
             } else {
-                Snackbar.make(rootView, item.title + " • " + item.countLabel, Snackbar.LENGTH_SHORT).show();
+                showToast(item.title + " • " + item.countLabel);
             }
         });
         rvCategories.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
@@ -132,7 +132,7 @@ public class HomeFragment extends Fragment {
                 i.putExtra(MarketPlayActivity.EXTRA_MARKET_NAME, item.title);
                 openSlide(i);
             } else {
-                Snackbar.make(rootView, item.title + " (demo)", Snackbar.LENGTH_SHORT).show();
+                showToast(item.title + " (demo)");
             }
         });
         rvRecent.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -140,10 +140,24 @@ public class HomeFragment extends Fragment {
         updateRecentEmptyState();
 
         btnClearRecent.setOnClickListener(v -> {
+            List<DemoDataStore.GameItem> snapshot = new ArrayList<>(DemoDataStore.getRecentGames());
             DemoDataStore.clearRecentGames();
             visibleRecent.clear();
             recentAdapter.notifyDataSetChanged();
             updateRecentEmptyState();
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).showAnchoredSnackbar(
+                        getString(R.string.recent_cleared_msg),
+                        getString(R.string.undo_label),
+                        undoV -> {
+                            DemoDataStore.restoreRecentGames(snapshot);
+                            visibleRecent.clear();
+                            visibleRecent.addAll(DemoDataStore.getRecentGames());
+                            recentAdapter.notifyDataSetChanged();
+                            updateRecentEmptyState();
+                        }
+                );
+            }
         });
 
         btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
@@ -232,6 +246,14 @@ public class HomeFragment extends Fragment {
 
     private void openSlide(Intent intent) {
         AnimUtils.startSlide(requireActivity(), intent);
+    }
+
+    private void showToast(String msg) {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).showAnchoredSnackbar(msg);
+        } else {
+            Snackbar.make(rootView, msg, Snackbar.LENGTH_SHORT).show();
+        }
     }
 
     @Override
