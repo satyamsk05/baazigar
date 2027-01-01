@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,13 +23,26 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.baazigar.app.databinding.ActivityMarketsBinding;
-import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
+import java.util.Locale;
 
 public class MarketsActivity extends AppCompatActivity {
 
     private ActivityMarketsBinding binding;
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private int elapsedSeconds = 0;
+    private MarketResultAdapter resultAdapter;
+    private final Runnable tickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            elapsedSeconds++;
+            if (resultAdapter != null) {
+                resultAdapter.notifyTimers();
+            }
+            timerHandler.postDelayed(this, 1000L);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,31 +64,56 @@ public class MarketsActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        binding.btnBack.setOnClickListener(v -> finish());
-        binding.pillWallet.setOnClickListener(v -> startActivity(new Intent(this, WalletActivity.class)));
+        binding.btnBack.setOnClickListener(v -> AnimUtils.finishSlide(this));
+        binding.pillWallet.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, WalletActivity.class)));
+        AnimUtils.attachPressScale(binding.btnBack, binding.pillWallet);
 
         List<DemoDataStore.MarketItem> markets = DemoDataStore.getMarkets();
 
         binding.rvMarketStories.setLayoutManager(
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-        binding.rvMarketStories.setAdapter(new MarketStoryAdapter(markets, item ->
-                Snackbar.make(binding.root, item.name + " • " + item.status, Snackbar.LENGTH_SHORT).show()
-        ));
+        binding.rvMarketStories.setAdapter(new MarketStoryAdapter(markets, this::openMarketPlay));
 
+        resultAdapter = new MarketResultAdapter(markets, this::openMarketPlay);
         binding.rvLiveResults.setLayoutManager(new LinearLayoutManager(this));
-        binding.rvLiveResults.setAdapter(new MarketResultAdapter(markets.subList(1, 5), item ->
-                Snackbar.make(binding.root, item.name + " • " + item.status, Snackbar.LENGTH_SHORT).show()
-        ));
+        binding.rvLiveResults.setAdapter(resultAdapter);
+    }
+
+    private void openMarketPlay(DemoDataStore.MarketItem item) {
+        Intent intent = new Intent(this, MarketPlayActivity.class);
+        intent.putExtra(MarketPlayActivity.EXTRA_MARKET_NAME, item.name);
+        AnimUtils.startSlide(this, intent);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
+        timerHandler.removeCallbacks(tickRunnable);
+        timerHandler.postDelayed(tickRunnable, 1000L);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        timerHandler.removeCallbacks(tickRunnable);
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
     interface OnMarketClick {
         void onClick(DemoDataStore.MarketItem item);
+    }
+
+    private static String formatCountdown(int totalSeconds) {
+        int clamped = Math.max(0, totalSeconds);
+        int mins = clamped / 60;
+        int secs = clamped % 60;
+        return String.format(Locale.US, "Ends in %02d:%02d", mins, secs);
     }
 
     private static final class MarketStoryAdapter extends RecyclerView.Adapter<MarketStoryAdapter.VH> {
@@ -101,6 +141,7 @@ public class MarketsActivity extends AppCompatActivity {
             h.tvCircle.setTextColor(textColor);
             h.tvCircle.setBackgroundTintList(ColorStateList.valueOf(color));
             h.tvName.setText(item.name);
+            AnimUtils.attachPressScale(h.itemView);
             h.itemView.setOnClickListener(v -> listener.onClick(item));
         }
 
@@ -121,13 +162,18 @@ public class MarketsActivity extends AppCompatActivity {
         }
     }
 
-    private static final class MarketResultAdapter extends RecyclerView.Adapter<MarketResultAdapter.VH> {
+    private final class MarketResultAdapter extends RecyclerView.Adapter<MarketResultAdapter.VH> {
         private final List<DemoDataStore.MarketItem> items;
         private final OnMarketClick listener;
+        private int lastAnimatedPos = -1;
 
         MarketResultAdapter(List<DemoDataStore.MarketItem> items, OnMarketClick listener) {
             this.items = items;
             this.listener = listener;
+        }
+
+        void notifyTimers() {
+            notifyItemRangeChanged(0, items.size(), "timer");
         }
 
         @NonNull
@@ -135,6 +181,16 @@ public class MarketsActivity extends AppCompatActivity {
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_market_result, parent, false);
             return new VH(v);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int position, @NonNull List<Object> payloads) {
+            if (!payloads.isEmpty()) {
+                DemoDataStore.MarketItem item = items.get(position);
+                h.tvTimer.setText(formatCountdown(item.initialSecondsLeft - elapsedSeconds));
+                return;
+            }
+            onBindViewHolder(h, position);
         }
 
         @Override
@@ -146,8 +202,15 @@ public class MarketsActivity extends AppCompatActivity {
             h.tvAvatar.setTextColor(textColor);
             h.tvAvatar.setBackgroundTintList(ColorStateList.valueOf(color));
             h.tvName.setText(item.name);
-            h.tvStatus.setText(item.status);
+            h.tvPlayers.setText(String.format(Locale.US, "%d playing (demo)", item.demoPlayers));
+            h.tvTimer.setText(formatCountdown(item.initialSecondsLeft - elapsedSeconds));
+            AnimUtils.attachPressScale(h.itemView);
             h.itemView.setOnClickListener(v -> listener.onClick(item));
+
+            if (position > lastAnimatedPos) {
+                AnimUtils.pulseEntrance(h.itemView, position);
+                lastAnimatedPos = position;
+            }
         }
 
         @Override
@@ -155,16 +218,18 @@ public class MarketsActivity extends AppCompatActivity {
             return items.size();
         }
 
-        static final class VH extends RecyclerView.ViewHolder {
+        final class VH extends RecyclerView.ViewHolder {
             final TextView tvAvatar;
             final TextView tvName;
-            final TextView tvStatus;
+            final TextView tvPlayers;
+            final TextView tvTimer;
 
             VH(@NonNull View v) {
                 super(v);
                 tvAvatar = v.findViewById(R.id.tvMarketAvatar);
                 tvName = v.findViewById(R.id.tvMarketName);
-                tvStatus = v.findViewById(R.id.tvMarketStatus);
+                tvPlayers = v.findViewById(R.id.tvMarketPlayers);
+                tvTimer = v.findViewById(R.id.tvMarketTimer);
             }
         }
     }

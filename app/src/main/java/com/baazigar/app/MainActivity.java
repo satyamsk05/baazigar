@@ -101,10 +101,30 @@ public class MainActivity extends AppCompatActivity {
         binding.cardHeroMatka.setOnClickListener(v -> openMarkets());
         binding.btnPlayNow.setOnClickListener(v -> openMarkets());
 
-        binding.actionAddCash.setOnClickListener(v -> startActivity(new Intent(this, RechargeActivity.class)));
-        binding.actionWithdraw.setOnClickListener(v -> startActivity(new Intent(this, WithdrawActivity.class)));
-        binding.actionRefer.setOnClickListener(v -> startActivity(new Intent(this, ShareActivity.class)));
+        binding.actionAddCash.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, RechargeActivity.class)));
+        binding.actionWithdraw.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, WithdrawActivity.class)));
+        binding.actionRefer.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, ShareActivity.class)));
         binding.actionSupport.setOnClickListener(v -> SupportSheetHelper.show(this, binding.mainContent));
+
+        AnimUtils.attachPressScale(
+                binding.btnMenu,
+                binding.pillWallet,
+                binding.cardHeroMatka,
+                binding.btnPlayNow,
+                binding.actionAddCash,
+                binding.actionWithdraw,
+                binding.actionRefer,
+                binding.actionSupport
+        );
+        AnimUtils.enterStaggered(40,
+                binding.cardHeroMatka,
+                binding.actionAddCash,
+                binding.actionWithdraw,
+                binding.actionRefer,
+                binding.actionSupport,
+                binding.rvCategories,
+                binding.rvRecentGames
+        );
 
         visibleCategories.addAll(allCategories);
         visibleRecent.addAll(DemoDataStore.getRecentGames());
@@ -120,9 +140,15 @@ public class MainActivity extends AppCompatActivity {
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         binding.rvCategories.setAdapter(categoryAdapter);
 
-        recentAdapter = new RecentGameAdapter(visibleRecent, item ->
-                Snackbar.make(binding.mainContent, item.title + " (demo)", Snackbar.LENGTH_SHORT).show()
-        );
+        recentAdapter = new RecentGameAdapter(visibleRecent, item -> {
+            if ("Faridabad".equals(item.title)) {
+                Intent i = new Intent(this, MarketPlayActivity.class);
+                i.putExtra(MarketPlayActivity.EXTRA_MARKET_NAME, item.title);
+                AnimUtils.startSlide(this, i);
+            } else {
+                Snackbar.make(binding.mainContent, item.title + " (demo)", Snackbar.LENGTH_SHORT).show();
+            }
+        });
         binding.rvRecentGames.setLayoutManager(new LinearLayoutManager(this));
         binding.rvRecentGames.setAdapter(recentAdapter);
         updateRecentEmptyState();
@@ -329,11 +355,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openWallet() {
-        startActivity(new Intent(this, WalletActivity.class));
+        AnimUtils.startSlide(this, new Intent(this, WalletActivity.class));
     }
 
     private void openMarkets() {
-        startActivity(new Intent(this, MarketsActivity.class));
+        AnimUtils.startSlide(this, new Intent(this, MarketsActivity.class));
     }
 
     private void showInfoDialog(String title, String message) {
@@ -435,6 +461,7 @@ public class MainActivity extends AppCompatActivity {
             h.ivIcon.setImageResource(item.iconRes);
             h.iconBg.setBackgroundTintList(ColorStateList.valueOf(
                     ContextCompat.getColor(h.itemView.getContext(), item.bgColorRes)));
+            AnimUtils.attachPressScale(h.itemView);
             h.itemView.setOnClickListener(v -> listener.onClick(item));
         }
 

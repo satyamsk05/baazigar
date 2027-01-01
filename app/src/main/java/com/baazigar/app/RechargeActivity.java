@@ -40,7 +40,7 @@ public class RechargeActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnBack.setOnClickListener(v -> AnimUtils.finishSlide(this));
 
         Button[] digitKeys = {
                 binding.key0, binding.key1, binding.key2, binding.key3, binding.key4,
@@ -48,8 +48,13 @@ public class RechargeActivity extends AppCompatActivity {
         };
         for (int i = 0; i < digitKeys.length; i++) {
             final String digit = String.valueOf(i);
+            AnimUtils.attachPressScale(digitKeys[i]);
             digitKeys[i].setOnClickListener(v -> appendDigit(digit));
         }
+        AnimUtils.attachPressScale(
+                binding.btnBack, binding.keyClear, binding.keyBackspace,
+                binding.btnAdd300, binding.btnAdd500, binding.btnAdd1000, binding.btnNext
+        );
 
         binding.btnAdd300.setOnClickListener(v -> addPreset(300));
         binding.btnAdd500.setOnClickListener(v -> addPreset(500));

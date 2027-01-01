@@ -59,10 +59,15 @@ public class WalletActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        binding.btnBack.setOnClickListener(v -> finish());
-        binding.btnAddCash.setOnClickListener(v -> startActivity(new Intent(this, RechargeActivity.class)));
-        binding.btnCustomAmount.setOnClickListener(v -> startActivity(new Intent(this, RechargeActivity.class)));
-        binding.btnWithdraw.setOnClickListener(v -> startActivity(new Intent(this, WithdrawActivity.class)));
+        binding.btnBack.setOnClickListener(v -> AnimUtils.finishSlide(this));
+        binding.btnAddCash.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, RechargeActivity.class)));
+        binding.btnCustomAmount.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, RechargeActivity.class)));
+        binding.btnWithdraw.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, WithdrawActivity.class)));
+
+        AnimUtils.attachPressScale(
+                binding.btnBack, binding.btnAddCash, binding.btnWithdraw,
+                binding.btnQuick100, binding.btnQuick300, binding.btnQuick500, binding.btnQuick1000
+        );
 
         binding.btnQuick100.setOnClickListener(v -> quickAdd(100));
         binding.btnQuick300.setOnClickListener(v -> quickAdd(300));
@@ -87,9 +92,11 @@ public class WalletActivity extends AppCompatActivity {
     }
 
     private void quickAdd(int amount) {
+        int prev = DemoDataStore.getBalance();
         DemoDataStore.addDemoCash(amount);
-        refreshUi();
-        Snackbar.make(binding.root, "Demo +₹" + amount + " added", Snackbar.LENGTH_SHORT).show();
+        AnimUtils.animateRupees(binding.tvAvailableBalance, prev, DemoDataStore.getBalance());
+        rebuildVisibleTransactions();
+        Snackbar.make(binding.root, "Demo +" + DemoDataStore.formatRupees(amount) + " added", Snackbar.LENGTH_SHORT).show();
     }
 
     private void applyFilter(int filter) {

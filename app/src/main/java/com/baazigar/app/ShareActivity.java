@@ -51,8 +51,13 @@ public class ShareActivity extends AppCompatActivity {
         String code = getString(R.string.referral_code_value);
         String shareText = "Join Baazigar with code " + code + ": " + SHARE_LINK;
 
-        binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnBack.setOnClickListener(v -> AnimUtils.finishSlide(this));
         binding.cardReferralCode.setOnClickListener(v -> copyToClipboard("Referral code", code));
+        AnimUtils.attachPressScale(
+                binding.btnBack, binding.cardReferralCode, binding.btnInviteNow,
+                binding.shareWhatsApp, binding.shareTelegram, binding.shareSms, binding.shareCopyLink,
+                binding.btnSupport247
+        );
         binding.shareCopyLink.setOnClickListener(v -> copyToClipboard("Link", SHARE_LINK));
         binding.shareWhatsApp.setOnClickListener(v -> shareText(shareText));
         binding.shareTelegram.setOnClickListener(v -> shareText(shareText));

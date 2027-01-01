@@ -43,8 +43,9 @@ public class WithdrawActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnBack.setOnClickListener(v -> AnimUtils.finishSlide(this));
         binding.btnSubmitWithdraw.setOnClickListener(v -> submitDemoWithdraw());
+        AnimUtils.attachPressScale(binding.btnBack, binding.btnSubmitWithdraw);
         refreshBalance();
     }
 

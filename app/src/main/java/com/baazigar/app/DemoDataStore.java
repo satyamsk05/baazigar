@@ -70,19 +70,25 @@ public final class DemoDataStore {
         public final String status;
         @ColorRes public final int colorRes;
         @ColorRes public final int textColorRes;
+        public final int demoPlayers;
+        public final int initialSecondsLeft;
 
         public MarketItem(
                 String name,
                 String initials,
                 String status,
                 @ColorRes int colorRes,
-                @ColorRes int textColorRes
+                @ColorRes int textColorRes,
+                int demoPlayers,
+                int initialSecondsLeft
         ) {
             this.name = name;
             this.initials = initials;
             this.status = status;
             this.colorRes = colorRes;
             this.textColorRes = textColorRes;
+            this.demoPlayers = demoPlayers;
+            this.initialSecondsLeft = initialSecondsLeft;
         }
     }
 
@@ -255,6 +261,22 @@ public final class DemoDataStore {
         return true;
     }
 
+    public static boolean recordDemoEntry(String title, int amount) {
+        if (amount <= 0 || amount > balance) {
+            return false;
+        }
+        balance -= amount;
+        transactions.add(0, new WalletTxn(
+                title,
+                "Demo - " + UUID.randomUUID().toString().replace("-", "").substring(0, 12),
+                currentTime(),
+                amount,
+                false
+        ));
+        saveWallet();
+        return true;
+    }
+
     public static List<WalletTxn> getTransactions() {
         return transactions;
     }
@@ -281,12 +303,12 @@ public final class DemoDataStore {
 
     public static List<MarketItem> getMarkets() {
         List<MarketItem> list = new ArrayList<>();
-        list.add(new MarketItem("Gali", "G", "Result to be announced soon", R.color.market_gali, android.R.color.white));
-        list.add(new MarketItem("Faridabad", "F", "Result to be announced soon", R.color.market_faridabad, android.R.color.white));
-        list.add(new MarketItem("Ghaziabad", "GZ", "Result to be announced soon", R.color.market_ghaziabad, android.R.color.white));
-        list.add(new MarketItem("Dubai Market", "DM", "Result to be announced soon", R.color.market_dubai, android.R.color.white));
-        list.add(new MarketItem("Shree Ganesh", "SG", "Result to be announced soon", R.color.market_ganesh, R.color.market_ganesh_text));
-        list.add(new MarketItem("Desawar", "DS", "Result to be announced soon", R.color.market_desawar, android.R.color.white));
+        list.add(new MarketItem("Dubai Market", "DM", "Result to be announced soon", R.color.market_dubai, android.R.color.white, 37079, 48 * 60 + 5));
+        list.add(new MarketItem("Shree Ganesh", "SG", "Result to be announced soon", R.color.market_ganesh, R.color.market_ganesh_text, 37091, 58 * 60 + 5));
+        list.add(new MarketItem("Faridabad", "F", "Result to be announced soon", R.color.market_faridabad, android.R.color.white, 37115, 74 * 60 + 20));
+        list.add(new MarketItem("Ghaziabad", "GZ", "Result to be announced soon", R.color.market_ghaziabad, android.R.color.white, 37110, 96 * 60 + 12));
+        list.add(new MarketItem("Gali", "G", "Result to be announced soon", R.color.market_gali, android.R.color.white, 37104, 124 * 60 + 40));
+        list.add(new MarketItem("Desawar", "DS", "Result to be announced soon", R.color.market_desawar, android.R.color.white, 29480, 162 * 60 + 18));
         return list;
     }
 

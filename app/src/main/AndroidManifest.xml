@@ -42,6 +42,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".MarketPlayActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ChartActivity"
             android:exported="false" />
 

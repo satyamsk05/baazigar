@@ -1,8 +1,8 @@
 {
-  "versionCode": 8,
-  "versionName": "1.1.0",
-  "title": "New Graphite & Emerald UI",
-  "message": "Full M3 Expressive redesign: Graphite & Emerald theme, Auto/Light/Dark switcher, dual-state icons, grouped cards, saved wallet & language, fixed SG contrast & Recharge layout",
+  "versionCode": 9,
+  "versionName": "1.2.0",
+  "title": "Live Games & Smooth Animations",
+  "message": "Added Live Games countdowns, swipeable Jodi / Crossing / Haroof demo tabs with ViewPager2, smooth page & press animations everywhere",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }

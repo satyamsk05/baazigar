@@ -121,6 +121,25 @@
     <string name="whatsapp_desc">Chat with us on WhatsApp</string>
     <string name="telegram_desc">Message us on Telegram</string>
 
+    <!-- Live Games & Play (Demo) -->
+    <string name="live_games_title">Live Games</string>
+    <string name="game_open_badge">Game Open</string>
+    <string name="tab_jodi">Jodi</string>
+    <string name="tab_crossing">Crossing</string>
+    <string name="tab_haroof">Haroof</string>
+    <string name="total_amount_label">TOTAL AMOUNT</string>
+    <string name="save_demo_entry">Save Demo</string>
+    <string name="enter_digits_hint">Enter digits (e.g. 123)</string>
+    <string name="amount_max_hint">₹ (Max 5,000)</string>
+    <string name="with_joda">With Joda</string>
+    <string name="crossing_numbers_title">Crossing numbers</string>
+    <string name="col_number">Number</string>
+    <string name="col_amount">Amount</string>
+    <string name="ander_label">ANDER</string>
+    <string name="bahar_label">BAHAR</string>
+    <string name="clear_selection">Clear</string>
+    <string name="enter_demo_amount">Demo amount (₹)</string>
+
     <!-- Live Results -->
     <string name="live_results_title">Live Results</string>
     <string name="result_soon">Result to be announced soon</string>
