@@ -61,10 +61,6 @@ public class WithdrawActivity extends AppCompatActivity {
         binding.tilConfirmAccount.setError(null);
 
         String amountStr = binding.etAmount.getText() != null ? binding.etAmount.getText().toString().trim() : "";
-        String bank = binding.etBankName.getText() != null ? binding.etBankName.getText().toString().trim() : "";
-        String ifsc = binding.etIfsc.getText() != null ? binding.etIfsc.getText().toString().trim() : "";
-        String acc = binding.etAccount.getText() != null ? binding.etAccount.getText().toString().trim() : "";
-        String confirm = binding.etConfirmAccount.getText() != null ? binding.etConfirmAccount.getText().toString().trim() : "";
 
         if (TextUtils.isEmpty(amountStr)) {
             binding.tilAmount.setError("Enter amount");
@@ -85,26 +81,11 @@ public class WithdrawActivity extends AppCompatActivity {
             binding.tilAmount.setError("Insufficient demo balance");
             return;
         }
-        if (TextUtils.isEmpty(bank)) {
-            binding.tilBankName.setError("Enter bank name");
-            return;
-        }
-        if (TextUtils.isEmpty(ifsc)) {
-            binding.tilIfsc.setError("Enter IFSC code");
-            return;
-        }
-        if (TextUtils.isEmpty(acc)) {
-            binding.tilAccount.setError("Enter account number");
-            return;
-        }
-        if (!acc.equals(confirm)) {
-            binding.tilConfirmAccount.setError("Account numbers don't match");
-            return;
-        }
 
+        // Demo only: never save or transmit bank details, phone, or name.
         DemoDataStore.withdrawDemoCash(amount);
         refreshBalance();
         binding.etAmount.setText("");
-        Snackbar.make(binding.root, "Demo withdrawal request ₹" + amount + " recorded", Snackbar.LENGTH_LONG).show();
+        Snackbar.make(binding.root, "DEMO: withdrew " + DemoDataStore.formatRupees(amount) + " from play balance", Snackbar.LENGTH_LONG).show();
     }
 }

@@ -5,14 +5,12 @@ import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
-import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -23,8 +21,6 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.snackbar.Snackbar;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -33,131 +29,109 @@ public class HomeFragment extends Fragment {
 
     private View rootView;
     private View topBar;
+    private StickerTextView tvStickerMarket;
+    private StickerTextView tvStickerCountdown;
+    private ImageView ivMascot;
     private TextView tvTopBalance;
-    private TextView tvGreeting;
-    private TextView tvHeroTitle;
-    private TextView tvHeroSubtitle;
-    private TextView tvPlayNowLabel;
-    private TextView tvActionAdd;
-    private TextView tvActionWithdraw;
-    private TextView tvBrowseTitle;
-    private TextView tvRecentTitle;
-    private TextView btnClearRecent;
-    private TextView tvEmptyRecent;
-    private EditText etSearch;
-    private ImageView btnClearSearch;
-    private RecyclerView rvRecent;
+    private View ballLastResult;
+    private TextView tvLastResultNumber;
+    private TextView tvLastResultMarket;
+    private RecyclerView rvRecentEntries;
+    private TextView tvEmptyEntries;
 
-    private final List<DemoDataStore.GameCategory> allCategories = DemoDataStore.getCategories();
-    private final List<DemoDataStore.GameCategory> visibleCategories = new ArrayList<>();
-    private final List<DemoDataStore.GameItem> visibleRecent = new ArrayList<>();
-    private CategoryAdapter categoryAdapter;
-    private RecentGameAdapter recentAdapter;
+    private MarketCardAdapter marketAdapter;
+    private RecentEntryAdapter entryAdapter;
+    private final List<DemoDataStore.MarketItem> markets = new ArrayList<>();
+    private final List<DemoDataStore.DemoEntry> recentEntries = new ArrayList<>();
     private ObjectAnimator mascotBob;
     private int pendingTopInset = 0;
+    private boolean cheerActive = false;
+
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable resetCheerRunnable = () -> {
+        cheerActive = false;
+        applyMascotState();
+    };
+    private final Runnable tickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            updateStickerAndMarkets();
+            clockHandler.postDelayed(this, 1000L);
+        }
+    };
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         rootView = inflater.inflate(R.layout.fragment_home, container, false);
         topBar = rootView.findViewById(R.id.topBar);
+        tvStickerMarket = rootView.findViewById(R.id.tvStickerMarket);
+        tvStickerCountdown = rootView.findViewById(R.id.tvStickerCountdown);
+        ivMascot = rootView.findViewById(R.id.ivMascot);
         tvTopBalance = rootView.findViewById(R.id.tvTopBalance);
-        tvGreeting = rootView.findViewById(R.id.tvGreeting);
-        tvHeroTitle = rootView.findViewById(R.id.tvHeroTitle);
-        tvHeroSubtitle = rootView.findViewById(R.id.tvHeroSubtitle);
-        tvPlayNowLabel = rootView.findViewById(R.id.tvPlayNowLabel);
-        tvActionAdd = rootView.findViewById(R.id.tvActionAdd);
-        tvActionWithdraw = rootView.findViewById(R.id.tvActionWithdraw);
-        tvBrowseTitle = rootView.findViewById(R.id.tvBrowseTitle);
-        tvRecentTitle = rootView.findViewById(R.id.tvRecentTitle);
-        btnClearRecent = rootView.findViewById(R.id.btnClearRecent);
-        tvEmptyRecent = rootView.findViewById(R.id.tvEmptyRecent);
-        etSearch = rootView.findViewById(R.id.etSearch);
-        btnClearSearch = rootView.findViewById(R.id.btnClearSearch);
-        rvRecent = rootView.findViewById(R.id.rvRecentGames);
-        RecyclerView rvCategories = rootView.findViewById(R.id.rvCategories);
-
-        applyTopInset(pendingTopInset);
+        ballLastResult = rootView.findViewById(R.id.ballLastResult);
+        tvLastResultNumber = rootView.findViewById(R.id.tvLastResultNumber);
+        tvLastResultMarket = rootView.findViewById(R.id.tvLastResultMarket);
+        rvRecentEntries = rootView.findViewById(R.id.rvRecentEntries);
+        tvEmptyEntries = rootView.findViewById(R.id.tvEmptyEntries);
 
         View btnMenu = rootView.findViewById(R.id.btnMenu);
-        View pillWallet = rootView.findViewById(R.id.pillWallet);
-        View cardLiveGames = rootView.findViewById(R.id.cardHeroMatka);
+        View actionShare = rootView.findViewById(R.id.actionShare);
+        View btnPlayDemo = rootView.findViewById(R.id.btnPlayDemo);
+        View tileDemoCoins = rootView.findViewById(R.id.tileDemoCoins);
         View actionAddCash = rootView.findViewById(R.id.actionAddCash);
-        View actionWithdraw = rootView.findViewById(R.id.actionWithdraw);
-        View actionRefer = rootView.findViewById(R.id.actionRefer);
-        View actionSupport = rootView.findViewById(R.id.actionSupport);
-        ImageView ivMascot = rootView.findViewById(R.id.ivMascot);
+        View tileLastResult = rootView.findViewById(R.id.tileLastResult);
+        View btnSeeAllEntries = rootView.findViewById(R.id.btnSeeAllEntries);
+        RecyclerView rvMarkets = rootView.findViewById(R.id.rvMarkets);
+
+        applyTopInset(pendingTopInset);
 
         btnMenu.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).openDrawer();
             }
         });
-        pillWallet.setOnClickListener(v -> openSlide(new Intent(requireContext(), WalletActivity.class)));
-        cardLiveGames.setOnClickListener(v -> openSlide(new Intent(requireContext(), MarketsActivity.class)));
-        actionAddCash.setOnClickListener(v -> openSlide(new Intent(requireContext(), RechargeActivity.class)));
-        actionWithdraw.setOnClickListener(v -> openSlide(new Intent(requireContext(), WithdrawActivity.class)));
-        actionRefer.setOnClickListener(v -> openSlide(new Intent(requireContext(), ShareActivity.class)));
-        actionSupport.setOnClickListener(v -> SupportSheetHelper.show(requireActivity(), rootView));
-
-        AnimUtils.attachPressScale(btnMenu, pillWallet, cardLiveGames, actionAddCash, actionWithdraw, actionRefer, actionSupport);
-
-        // Gentle breathing mascot motion in meadow
-        float floatPx = 5f * getResources().getDisplayMetrics().density;
-        mascotBob = ObjectAnimator.ofFloat(ivMascot, "translationY", 0f, -floatPx);
-        mascotBob.setDuration(2200);
-        mascotBob.setRepeatMode(ValueAnimator.REVERSE);
-        mascotBob.setRepeatCount(ValueAnimator.INFINITE);
-        mascotBob.setInterpolator(new AccelerateDecelerateInterpolator());
-        mascotBob.start();
-
-        visibleCategories.clear();
-        visibleCategories.addAll(allCategories);
-        visibleRecent.clear();
-        visibleRecent.addAll(DemoDataStore.getRecentGames());
-
-        categoryAdapter = new CategoryAdapter(visibleCategories, item -> {
-            if ("Markets".equals(item.title)) {
+        actionShare.setOnClickListener(v -> openSlide(new Intent(requireContext(), ShareActivity.class)));
+        btnPlayDemo.setOnClickListener(v -> {
+            DemoDataStore.MarketItem next = DemoDataStore.getNextOpenMarket();
+            if (next != null) {
+                openMarketPlay(next.name);
+            } else {
                 openSlide(new Intent(requireContext(), MarketsActivity.class));
-            } else {
-                Snackbar.make(rootView, item.title + " • " + item.countLabel, Snackbar.LENGTH_SHORT).show();
             }
         });
-        rvCategories.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
-        rvCategories.setAdapter(categoryAdapter);
-
-        recentAdapter = new RecentGameAdapter(visibleRecent, item -> {
-            if ("Faridabad".equals(item.title)) {
-                Intent i = new Intent(requireContext(), MarketPlayActivity.class);
-                i.putExtra(MarketPlayActivity.EXTRA_MARKET_NAME, item.title);
-                openSlide(i);
-            } else {
-                Snackbar.make(rootView, item.title + " (demo)", Snackbar.LENGTH_SHORT).show();
+        tileDemoCoins.setOnClickListener(v -> openSlide(new Intent(requireContext(), WalletActivity.class)));
+        actionAddCash.setOnClickListener(v -> openSlide(new Intent(requireContext(), RechargeActivity.class)));
+        tileLastResult.setOnClickListener(v -> {
+            AnimUtils.lightHaptic(v);
+            revealLastResult(true);
+        });
+        btnSeeAllEntries.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).jumpToTab(2);
             }
         });
-        rvRecent.setLayoutManager(new LinearLayoutManager(requireContext()));
-        rvRecent.setAdapter(recentAdapter);
-        updateRecentEmptyState();
 
-        btnClearRecent.setOnClickListener(v -> {
-            DemoDataStore.clearRecentGames();
-            visibleRecent.clear();
-            recentAdapter.notifyDataSetChanged();
-            updateRecentEmptyState();
-        });
+        AnimUtils.attachPress3D(btnPlayDemo);
+        AnimUtils.attachPressScale(btnMenu, actionShare, tileDemoCoins, actionAddCash, tileLastResult);
 
-        btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
-        etSearch.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
-                filterLists(s.toString());
+        markets.clear();
+        markets.addAll(DemoDataStore.getMarkets());
+        marketAdapter = new MarketCardAdapter(markets, item -> openMarketPlay(item.name));
+        rvMarkets.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        rvMarkets.setAdapter(marketAdapter);
+
+        entryAdapter = new RecentEntryAdapter(recentEntries, e -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).jumpToTab(2);
             }
-            @Override public void afterTextChanged(Editable s) {}
         });
+        rvRecentEntries.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvRecentEntries.setAdapter(entryAdapter);
 
         refreshData();
-        applyLanguage(DemoDataStore.isHindi());
+        revealLastResult(false);
+        startMascotBobIfAllowed();
         return rootView;
     }
 
@@ -165,69 +139,96 @@ public class HomeFragment extends Fragment {
         pendingTopInset = topPx;
         if (topBar != null) {
             float d = getResources().getDisplayMetrics().density;
-            topBar.setPadding((int) (16 * d), topPx + (int) (10 * d), (int) (16 * d), 0);
-        }
-    }
-
-    public void refreshData() {
-        if (tvTopBalance != null) {
-            tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
+            topBar.setPadding((int) (16 * d), topPx + (int) (8 * d), (int) (16 * d), 0);
         }
     }
 
     public void applyLanguage(boolean hindi) {
+        // Resources automatically resolve from values / values-hi via AppCompatDelegate.setApplicationLocales.
+        refreshData();
+    }
+
+    public void refreshData() {
         if (rootView == null) return;
-        if (hindi) {
-            tvGreeting.setText("नमस्ते, Satyam • लाइव");
-            tvHeroTitle.setText("लाइव गेम्स");
-            tvHeroSubtitle.setText("खुला है");
-            tvPlayNowLabel.setText("6");
-            tvActionAdd.setText("+ पैसे जोड़ें");
-            tvActionWithdraw.setText("निकासी");
-            tvBrowseTitle.setText("गेम्स देखें");
-            tvRecentTitle.setText("हाल ही में खेले");
-            btnClearRecent.setText("साफ़ करें");
+        tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
+
+        recentEntries.clear();
+        List<DemoDataStore.DemoEntry> saved = DemoDataStore.getSavedEntries();
+        int cap = Math.min(4, saved.size());
+        for (int i = 0; i < cap; i++) {
+            recentEntries.add(saved.get(i));
+        }
+        entryAdapter.notifyDataSetChanged();
+        boolean empty = recentEntries.isEmpty();
+        tvEmptyEntries.setVisibility(empty ? View.VISIBLE : View.GONE);
+        rvRecentEntries.setVisibility(empty ? View.GONE : View.VISIBLE);
+
+        if (DemoDataStore.consumeMascotCheer()) {
+            cheerActive = true;
+            applyMascotState();
+            clockHandler.removeCallbacks(resetCheerRunnable);
+            clockHandler.postDelayed(resetCheerRunnable, 2600L);
         } else {
-            tvGreeting.setText("Hi, Satyam • Live");
-            tvHeroTitle.setText(R.string.live_games_title);
-            tvHeroSubtitle.setText("Open now");
-            tvPlayNowLabel.setText("6");
-            tvActionAdd.setText("+ Add cash");
-            tvActionWithdraw.setText(R.string.action_withdraw);
-            tvBrowseTitle.setText(R.string.section_browse_games);
-            tvRecentTitle.setText(R.string.section_recently_played);
-            btnClearRecent.setText(R.string.clear_label);
+            applyMascotState();
+        }
+        updateStickerAndMarkets();
+    }
+
+    private void revealLastResult(boolean animateFlip) {
+        DemoDataStore.LastDemoResult res = DemoDataStore.getLastDemoResult();
+        Runnable swap = () -> {
+            tvLastResultNumber.setText(res.number);
+            tvLastResultMarket.setText(res.marketName);
+        };
+        if (animateFlip && ballLastResult != null) {
+            AnimUtils.flipReveal(ballLastResult, swap);
+        } else {
+            swap.run();
         }
     }
 
-    private void filterLists(String query) {
-        String q = query.trim().toLowerCase(Locale.US);
-        visibleCategories.clear();
-        for (DemoDataStore.GameCategory c : allCategories) {
-            if (q.isEmpty() || c.title.toLowerCase(Locale.US).contains(q)) {
-                visibleCategories.add(c);
-            }
+    private void applyMascotState() {
+        if (ivMascot == null) return;
+        if (cheerActive) {
+            ivMascot.setImageResource(R.drawable.ic_mascot_cheer);
+        } else if (DemoDataStore.getNextOpenMarket() == null) {
+            ivMascot.setImageResource(R.drawable.ic_mascot_calm);
+        } else {
+            ivMascot.setImageResource(R.drawable.ic_mascot_idle);
         }
-        categoryAdapter.notifyDataSetChanged();
-
-        visibleRecent.clear();
-        for (DemoDataStore.GameItem g : DemoDataStore.getRecentGames()) {
-            if (q.isEmpty() || g.title.toLowerCase(Locale.US).contains(q)) {
-                visibleRecent.add(g);
-            }
-        }
-        recentAdapter.notifyDataSetChanged();
-        updateRecentEmptyState();
     }
 
-    private void updateRecentEmptyState() {
-        boolean empty = visibleRecent.isEmpty();
-        tvEmptyRecent.setVisibility(empty ? View.VISIBLE : View.GONE);
-        rvRecent.setVisibility(empty ? View.GONE : View.VISIBLE);
-        if (empty) {
-            String q = etSearch.getText() != null ? etSearch.getText().toString().trim() : "";
-            tvEmptyRecent.setText(q.isEmpty() ? R.string.no_recent_games : R.string.no_games_found);
+    private void updateStickerAndMarkets() {
+        if (tvStickerMarket == null || tvStickerCountdown == null) return;
+        DemoDataStore.MarketItem next = DemoDataStore.getNextOpenMarket();
+        if (next != null) {
+            tvStickerMarket.setText(next.name.toUpperCase(Locale.US));
+            tvStickerCountdown.setText(DemoDataStore.formatCountdown(DemoDataStore.getSecondsUntilClose(next)));
+        } else {
+            tvStickerMarket.setText(R.string.all_markets_closed);
+            tvStickerCountdown.setText(R.string.market_closed_label);
         }
+        if (marketAdapter != null) {
+            marketAdapter.notifyTimers();
+        }
+    }
+
+    private void startMascotBobIfAllowed() {
+        if (ivMascot == null || !AnimUtils.animationsEnabled(requireContext())) return;
+        if (mascotBob != null) mascotBob.cancel();
+        float floatPx = 4f * getResources().getDisplayMetrics().density;
+        mascotBob = ObjectAnimator.ofFloat(ivMascot, "translationY", 0f, -floatPx);
+        mascotBob.setDuration(2200);
+        mascotBob.setRepeatMode(ValueAnimator.REVERSE);
+        mascotBob.setRepeatCount(ValueAnimator.INFINITE);
+        mascotBob.setInterpolator(new AccelerateDecelerateInterpolator());
+        mascotBob.start();
+    }
+
+    private void openMarketPlay(String marketName) {
+        Intent i = new Intent(requireContext(), MarketPlayActivity.class);
+        i.putExtra(MarketPlayActivity.EXTRA_MARKET_NAME, marketName);
+        openSlide(i);
     }
 
     private void openSlide(Intent intent) {
@@ -238,105 +239,144 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         refreshData();
+        clockHandler.removeCallbacks(tickRunnable);
+        clockHandler.postDelayed(tickRunnable, 1000L);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        clockHandler.removeCallbacks(tickRunnable);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        clockHandler.removeCallbacks(tickRunnable);
+        clockHandler.removeCallbacks(resetCheerRunnable);
         if (mascotBob != null) {
             mascotBob.cancel();
         }
     }
 
-    interface OnCategoryClick { void onClick(DemoDataStore.GameCategory item); }
-    interface OnGameClick { void onClick(DemoDataStore.GameItem item); }
+    interface OnMarketClick { void onClick(DemoDataStore.MarketItem item); }
+    interface OnEntryClick { void onClick(DemoDataStore.DemoEntry item); }
 
-    private static final class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.VH> {
-        private final List<DemoDataStore.GameCategory> items;
-        private final OnCategoryClick listener;
+    private static final class MarketCardAdapter extends RecyclerView.Adapter<MarketCardAdapter.VH> {
+        private final List<DemoDataStore.MarketItem> items;
+        private final OnMarketClick listener;
 
-        CategoryAdapter(List<DemoDataStore.GameCategory> items, OnCategoryClick listener) {
+        MarketCardAdapter(List<DemoDataStore.MarketItem> items, OnMarketClick listener) {
             this.items = items;
             this.listener = listener;
         }
 
+        void notifyTimers() {
+            notifyItemRangeChanged(0, items.size(), "timer");
+        }
+
         @NonNull @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_game_category, parent, false);
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_home_market_card, parent, false);
             return new VH(v);
         }
 
         @Override
+        public void onBindViewHolder(@NonNull VH h, int position, @NonNull List<Object> payloads) {
+            if (!payloads.isEmpty()) {
+                bindStatus(h, items.get(position));
+                return;
+            }
+            onBindViewHolder(h, position);
+        }
+
+        @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
-            DemoDataStore.GameCategory item = items.get(position);
-            h.tvName.setText(item.title);
-            h.tvCount.setText(item.countLabel);
-            h.ivIcon.setImageResource(item.iconRes);
-            h.iconBg.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(h.itemView.getContext(), item.bgColorRes)));
+            DemoDataStore.MarketItem item = items.get(position);
+            int color = ContextCompat.getColor(h.itemView.getContext(), item.colorRes);
+            int textColor = ContextCompat.getColor(h.itemView.getContext(), item.textColorRes);
+            h.tvToken.setText(item.initials);
+            h.tvToken.setTextColor(textColor);
+            h.tvToken.setBackgroundTintList(ColorStateList.valueOf(color));
+            h.tvName.setText(item.name);
+            bindStatus(h, item);
             AnimUtils.attachPressScale(h.itemView);
-            h.itemView.setOnClickListener(v -> listener.onClick(item));
+            h.itemView.setOnClickListener(v -> {
+                AnimUtils.lightHaptic(v);
+                listener.onClick(item);
+            });
+        }
+
+        private void bindStatus(@NonNull VH h, @NonNull DemoDataStore.MarketItem item) {
+            long secs = DemoDataStore.getSecondsUntilClose(item);
+            boolean closed = secs <= 0L;
+            h.tvCountdown.setText(closed ? h.itemView.getContext().getString(R.string.market_closed_label)
+                    : DemoDataStore.formatCountdown(secs));
+            h.tvStatusPill.setText(closed ? R.string.market_closed_label : R.string.open_pill);
+            h.tvStatusPill.setBackgroundResource(closed ? R.drawable.bg_live_pill : R.drawable.bg_version_badge);
+            h.tvStatusPill.setTextColor(ContextCompat.getColor(
+                    h.itemView.getContext(),
+                    closed ? R.color.tone_red_fg : R.color.md_theme_on_tertiary_container));
         }
 
         @Override public int getItemCount() { return items.size(); }
 
         static final class VH extends RecyclerView.ViewHolder {
-            final FrameLayout iconBg;
-            final ImageView ivIcon;
+            final TextView tvToken;
+            final TextView tvStatusPill;
             final TextView tvName;
-            final TextView tvCount;
+            final TextView tvCountdown;
 
             VH(@NonNull View v) {
                 super(v);
-                iconBg = v.findViewById(R.id.iconBg);
-                ivIcon = v.findViewById(R.id.ivCategoryIcon);
-                tvName = v.findViewById(R.id.tvCategoryName);
-                tvCount = v.findViewById(R.id.tvCategoryCount);
+                tvToken = v.findViewById(R.id.tvToken);
+                tvStatusPill = v.findViewById(R.id.tvStatusPill);
+                tvName = v.findViewById(R.id.tvMarketName);
+                tvCountdown = v.findViewById(R.id.tvMarketCountdown);
             }
         }
     }
 
-    private static final class RecentGameAdapter extends RecyclerView.Adapter<RecentGameAdapter.VH> {
-        private final List<DemoDataStore.GameItem> items;
-        private final OnGameClick listener;
+    private static final class RecentEntryAdapter extends RecyclerView.Adapter<RecentEntryAdapter.VH> {
+        private final List<DemoDataStore.DemoEntry> items;
+        private final OnEntryClick listener;
 
-        RecentGameAdapter(List<DemoDataStore.GameItem> items, OnGameClick listener) {
+        RecentEntryAdapter(List<DemoDataStore.DemoEntry> items, OnEntryClick listener) {
             this.items = items;
             this.listener = listener;
         }
 
         @NonNull @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_recent_game, parent, false);
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_match_entry, parent, false);
             return new VH(v);
         }
 
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
-            DemoDataStore.GameItem item = items.get(position);
-            h.tvName.setText(item.title);
-            h.tvSubtitle.setText(item.subtitle);
-            h.ivIcon.setImageResource(item.iconRes);
-            h.iconCircle.setBackgroundTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(h.itemView.getContext(), item.bgColorRes)));
+            DemoDataStore.DemoEntry e = items.get(position);
+            h.tvNum.setText(e.number);
+            h.tvMarket.setText(e.market + " • " + e.type);
+            h.tvMeta.setText(e.timestamp);
+            h.tvAmount.setText(DemoDataStore.formatRupees(e.amount));
             AnimUtils.attachPressScale(h.itemView);
-            h.itemView.setOnClickListener(v -> listener.onClick(item));
+            h.itemView.setOnClickListener(v -> listener.onClick(e));
         }
 
         @Override public int getItemCount() { return items.size(); }
 
         static final class VH extends RecyclerView.ViewHolder {
-            final FrameLayout iconCircle;
-            final ImageView ivIcon;
-            final TextView tvName;
-            final TextView tvSubtitle;
+            final TextView tvNum;
+            final TextView tvMarket;
+            final TextView tvMeta;
+            final TextView tvAmount;
 
             VH(@NonNull View v) {
                 super(v);
-                iconCircle = v.findViewById(R.id.iconCircle);
-                ivIcon = v.findViewById(R.id.ivGameIcon);
-                tvName = v.findViewById(R.id.tvGameName);
-                tvSubtitle = v.findViewById(R.id.tvGameSubtitle);
+                tvNum = v.findViewById(R.id.tvEntryNumber);
+                tvMarket = v.findViewById(R.id.tvEntryMarket);
+                tvMeta = v.findViewById(R.id.tvEntryMeta);
+                tvAmount = v.findViewById(R.id.tvEntryAmount);
             }
         }
     }

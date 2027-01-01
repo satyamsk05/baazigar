@@ -1,17 +1,20 @@
 package com.baazigar.app;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -24,17 +27,21 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.baazigar.app.databinding.ActivityMarketPlayBinding;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -49,16 +56,18 @@ public class MarketPlayActivity extends AppCompatActivity {
     public static final String EXTRA_MARKET_NAME = "market_name";
 
     private ActivityMarketPlayBinding binding;
-    private String marketName = "Dubai Market";
-    private int currentTotal = 0;
+    private MarketPlayViewModel viewModel;
+    private DemoDataStore.MarketItem marketItem;
+    private int displayedTotal = 0;
 
-    final Map<String, Integer> jodiAmounts = new LinkedHashMap<>();
-    final Map<String, Integer> crossingAmounts = new LinkedHashMap<>();
-    final Map<String, Integer> haroofAmounts = new LinkedHashMap<>();
-
-    private JodiFragment jodiFragment;
-    private CrossingFragment crossingFragment;
-    private HaroofFragment haroofFragment;
+    private final Handler clockHandler = new Handler(Looper.getMainLooper());
+    private final Runnable clockRunnable = new Runnable() {
+        @Override
+        public void run() {
+            updateMarketStatusUi();
+            clockHandler.postDelayed(this, 1000L);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,19 +93,26 @@ public class MarketPlayActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        String extra = getIntent().getStringExtra(EXTRA_MARKET_NAME);
-        if (extra != null && !extra.trim().isEmpty()) {
-            marketName = extra.trim();
+        viewModel = new ViewModelProvider(this).get(MarketPlayViewModel.class);
+        if (savedInstanceState == null) {
+            String extra = getIntent().getStringExtra(EXTRA_MARKET_NAME);
+            if (extra != null && !extra.trim().isEmpty()) {
+                viewModel.setMarketName(extra.trim());
+            }
         }
+        String marketName = viewModel.getMarketName();
+        marketItem = DemoDataStore.getMarketByName(marketName);
         binding.tvMarketTitle.setText(marketName);
+        DemoDataStore.addRecentGame(new DemoDataStore.GameItem(
+                marketName,
+                "Demo Market",
+                R.drawable.ic_star,
+                R.color.md_theme_primary_container
+        ));
 
         binding.btnBack.setOnClickListener(v -> AnimUtils.finishSlide(this));
         binding.pillWallet.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, WalletActivity.class)));
         AnimUtils.attachPressScale(binding.btnBack, binding.pillWallet, binding.btnSaveDemo);
-
-        jodiFragment = new JodiFragment();
-        crossingFragment = new CrossingFragment();
-        haroofFragment = new HaroofFragment();
 
         binding.viewPager.setOffscreenPageLimit(2);
         binding.viewPager.setAdapter(new FragmentStateAdapter(this) {
@@ -104,11 +120,11 @@ public class MarketPlayActivity extends AppCompatActivity {
             @Override
             public Fragment createFragment(int position) {
                 if (position == 0) {
-                    return jodiFragment;
+                    return new JodiFragment();
                 } else if (position == 1) {
-                    return crossingFragment;
+                    return new CrossingFragment();
                 }
-                return haroofFragment;
+                return new HaroofFragment();
             }
 
             @Override
@@ -127,16 +143,16 @@ public class MarketPlayActivity extends AppCompatActivity {
             }
         }).attach();
 
-        binding.btnClearAll.setOnClickListener(v -> {
-            jodiAmounts.clear();
-            crossingAmounts.clear();
-            haroofAmounts.clear();
-            if (jodiFragment != null) jodiFragment.refresh();
-            if (crossingFragment != null) crossingFragment.clearInputs();
-            if (haroofFragment != null) haroofFragment.refresh();
-            updateTotal();
-        });
+        viewModel.getRefreshVersion().observe(this, v -> updateTotal());
 
+        binding.btnClearAll.setOnClickListener(v -> {
+            MarketPlayViewModel.Snapshot snapshot = viewModel.takeSnapshot();
+            viewModel.clearAll();
+            Snackbar.make(binding.root, R.string.entries_cleared_msg, Snackbar.LENGTH_LONG)
+                    .setAnchorView(binding.bottomSummaryBar)
+                    .setAction(R.string.undo_label, undoView -> viewModel.restoreSnapshot(snapshot))
+                    .show();
+        });
         binding.btnSaveDemo.setOnClickListener(v -> confirmDemoSave());
         updateTotal();
     }
@@ -145,6 +161,19 @@ public class MarketPlayActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
+        String pending = DemoDataStore.consumePendingBannerMessage();
+        if (pending != null) {
+            showAnchoredSnackbar(pending);
+        }
+        updateMarketStatusUi();
+        clockHandler.removeCallbacks(clockRunnable);
+        clockHandler.postDelayed(clockRunnable, 1000L);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        clockHandler.removeCallbacks(clockRunnable);
     }
 
     @Override
@@ -153,81 +182,241 @@ public class MarketPlayActivity extends AppCompatActivity {
         overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
     }
 
-    void updateTotal() {
-        int sum = 0;
-        for (int v : jodiAmounts.values()) sum += v;
-        for (int v : crossingAmounts.values()) sum += v;
-        for (int v : haroofAmounts.values()) sum += v;
-
-        AnimUtils.animateRupees(binding.tvTotalAmount, currentTotal, sum);
-        currentTotal = sum;
-        boolean hasEntries = sum > 0;
-        binding.btnSaveDemo.setEnabled(hasEntries);
-        binding.btnSaveDemo.setAlpha(hasEntries ? 1f : 0.45f);
-        binding.btnClearAll.setVisibility(hasEntries ? View.VISIBLE : View.GONE);
+    private boolean isCurrentMarketClosed() {
+        return marketItem != null && DemoDataStore.isMarketClosed(marketItem);
     }
 
-    private void confirmDemoSave() {
-        if (currentTotal <= 0) {
-            return;
+    private void updateMarketStatusUi() {
+        boolean closed = isCurrentMarketClosed();
+        if (binding.tvMarketStatus != null) {
+            if (closed) {
+                binding.tvMarketStatus.setText(R.string.market_closed_label);
+                binding.tvMarketStatus.setTextColor(ContextCompat.getColor(this, R.color.tone_red_fg));
+            } else if (marketItem != null) {
+                long secs = DemoDataStore.getSecondsUntilClose(marketItem);
+                binding.tvMarketStatus.setText("DEMO - no real money • " + DemoDataStore.formatCountdown(secs));
+                binding.tvMarketStatus.setTextColor(ContextCompat.getColor(this, R.color.md_theme_on_surface_variant));
+            } else {
+                binding.tvMarketStatus.setText(R.string.demo_mode_note);
+            }
         }
-        int totalToSave = currentTotal;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(marketName + " (Demo)")
-                .setMessage("Save demo entry of " + DemoDataStore.formatRupees(totalToSave) + "?")
-                .setPositiveButton(R.string.save_demo_entry, (d, w) -> {
-                    if (DemoDataStore.recordDemoEntry(marketName + " • Demo Entry", totalToSave)) {
-                        binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
-                        jodiAmounts.clear();
-                        crossingAmounts.clear();
-                        haroofAmounts.clear();
-                        if (jodiFragment != null) jodiFragment.refresh();
-                        if (crossingFragment != null) crossingFragment.clearInputs();
-                        if (haroofFragment != null) haroofFragment.refresh();
-                        updateTotal();
-                        Snackbar.make(binding.root, "Demo entry saved (" + DemoDataStore.formatRupees(totalToSave) + ")", Snackbar.LENGTH_LONG).show();
-                    } else {
-                        Snackbar.make(binding.root, "Insufficient demo balance", Snackbar.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton(R.string.update_cancel, null)
+        updateSaveButtonState();
+    }
+
+    void updateTotal() {
+        int sum = viewModel.getTotalAmount();
+        AnimUtils.animateRupees(binding.tvTotalAmount, displayedTotal, sum);
+        displayedTotal = sum;
+        binding.btnClearAll.setVisibility(sum > 0 ? View.VISIBLE : View.GONE);
+        updateSaveButtonState();
+    }
+
+    private void updateSaveButtonState() {
+        boolean closed = isCurrentMarketClosed();
+        boolean hasEntries = displayedTotal > 0;
+        binding.btnSaveDemo.setEnabled(hasEntries && !closed);
+        binding.btnSaveDemo.setAlpha(hasEntries && !closed ? 1f : 0.45f);
+        binding.btnSaveDemo.setText(closed ? R.string.market_closed_label : R.string.save_demo_entry);
+    }
+
+    private void showAnchoredSnackbar(@NonNull CharSequence msg) {
+        Snackbar.make(binding.root, msg, Snackbar.LENGTH_SHORT)
+                .setAnchorView(binding.bottomSummaryBar)
                 .show();
     }
 
+    private void confirmDemoSave() {
+        if (isCurrentMarketClosed()) {
+            showAnchoredSnackbar(getString(R.string.market_closed_toast));
+            return;
+        }
+        int totalToSave = viewModel.getTotalAmount();
+        if (totalToSave <= 0) {
+            return;
+        }
+        String marketName = viewModel.getMarketName();
+        List<DemoDataStore.DemoEntry> entries = viewModel.buildEntryList(marketName);
+        int balanceAfter = DemoDataStore.getBalance() - totalToSave;
+
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.sheet_save_confirm, null, false);
+        TextView tvTitle = view.findViewById(R.id.tvConfirmTitle);
+        RecyclerView rv = view.findViewById(R.id.rvConfirmEntries);
+        TextView tvTotal = view.findViewById(R.id.tvConfirmTotal);
+        TextView tvBalanceAfter = view.findViewById(R.id.tvConfirmBalanceAfter);
+        MaterialButton btnCancel = view.findViewById(R.id.btnConfirmCancel);
+        MaterialButton btnSave = view.findViewById(R.id.btnConfirmSave);
+
+        tvTitle.setText(marketName + " • " + entries.size());
+        rv.setLayoutManager(new LinearLayoutManager(this));
+        rv.setAdapter(new ConfirmEntryAdapter(entries));
+        tvTotal.setText(DemoDataStore.formatRupees(totalToSave));
+        tvBalanceAfter.setText(DemoDataStore.formatRupees(balanceAfter));
+        if (balanceAfter < 0) {
+            tvBalanceAfter.setTextColor(ContextCompat.getColor(this, R.color.tone_red_fg));
+            btnSave.setEnabled(false);
+            btnSave.setAlpha(0.5f);
+        }
+
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        btnSave.setOnClickListener(v -> {
+            sheet.dismiss();
+            if (isCurrentMarketClosed()) {
+                showAnchoredSnackbar(getString(R.string.market_closed_toast));
+                return;
+            }
+            if (DemoDataStore.recordDemoEntries(marketName, entries, totalToSave)) {
+                DemoDataStore.triggerMascotCheer();
+                binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
+                viewModel.clearAll();
+                Snackbar.make(
+                        binding.root,
+                        "Saved " + entries.size() + " demo entries (" + DemoDataStore.formatRupees(totalToSave) + ")",
+                        Snackbar.LENGTH_LONG
+                ).setAnchorView(binding.bottomSummaryBar).show();
+            } else {
+                showAnchoredSnackbar("Insufficient demo balance");
+            }
+        });
+
+        sheet.setContentView(view);
+        sheet.show();
+    }
+
     void showAmountDialog(@NonNull String label, int existing, @NonNull OnAmountPicked callback) {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint(R.string.enter_demo_amount);
-        if (existing > 0) {
-            input.setText(String.valueOf(existing));
-            input.setSelection(input.getText().length());
+        if (isCurrentMarketClosed()) {
+            showAnchoredSnackbar(getString(R.string.market_closed_toast));
+            return;
         }
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        FrameLayout box = new FrameLayout(this);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(input);
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View view = LayoutInflater.from(this).inflate(R.layout.sheet_amount_entry, null, false);
+        TextView tvTitle = view.findViewById(R.id.tvAmountSheetTitle);
+        TextView tvBal = view.findViewById(R.id.tvAvailableDemoBalance);
+        TextInputLayout til = view.findViewById(R.id.tilSheetAmount);
+        TextInputEditText et = view.findViewById(R.id.etSheetAmount);
+        MaterialButton chip10 = view.findViewById(R.id.chip10);
+        MaterialButton chip50 = view.findViewById(R.id.chip50);
+        MaterialButton chip100 = view.findViewById(R.id.chip100);
+        MaterialButton chip500 = view.findViewById(R.id.chip500);
+        MaterialButton btnClear = view.findViewById(R.id.btnSheetClear);
+        MaterialButton btnCancel = view.findViewById(R.id.btnSheetCancel);
+        MaterialButton btnSet = view.findViewById(R.id.btnSheetSet);
 
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
-                .setTitle(label)
-                .setView(box)
-                .setPositiveButton("Set", (d, w) -> {
-                    String raw = input.getText().toString().trim();
-                    if (raw.isEmpty()) {
-                        callback.onPicked(0);
-                        return;
-                    }
-                    try {
-                        int amt = Math.min(5000, Math.max(0, Integer.parseInt(raw)));
-                        callback.onPicked(amt);
-                    } catch (NumberFormatException ignored) {
-                    }
-                })
-                .setNegativeButton(R.string.update_cancel, null);
-
+        tvTitle.setText(label);
+        tvBal.setText(getString(R.string.available_demo_balance_fmt, DemoDataStore.formatRupees(DemoDataStore.getBalance())));
         if (existing > 0) {
-            builder.setNeutralButton(R.string.clear_selection, (d, w) -> callback.onPicked(0));
+            et.setText(String.valueOf(existing));
+            et.setSelection(et.getText().length());
+            btnClear.setVisibility(View.VISIBLE);
         }
-        builder.show();
+
+        View.OnClickListener chipClick = v -> {
+            til.setError(null);
+            String val = v == chip10 ? "10" : v == chip50 ? "50" : v == chip100 ? "100" : "500";
+            et.setText(val);
+            et.setSelection(val.length());
+        };
+        chip10.setOnClickListener(chipClick);
+        chip50.setOnClickListener(chipClick);
+        chip100.setOnClickListener(chipClick);
+        chip500.setOnClickListener(chipClick);
+
+        et.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String raw = s.toString().trim();
+                if (raw.isEmpty()) {
+                    til.setError(null);
+                    return;
+                }
+                try {
+                    int v = Integer.parseInt(raw);
+                    til.setError(v > 5000 ? getString(R.string.amount_max_error) : null);
+                } catch (NumberFormatException e) {
+                    til.setError(getString(R.string.amount_max_error));
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        btnClear.setOnClickListener(v -> {
+            callback.onPicked(0);
+            sheet.dismiss();
+        });
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        btnSet.setOnClickListener(v -> {
+            String raw = et.getText() != null ? et.getText().toString().trim() : "";
+            if (raw.isEmpty()) {
+                callback.onPicked(0);
+                sheet.dismiss();
+                return;
+            }
+            try {
+                int amt = Integer.parseInt(raw);
+                if (amt > 5000) {
+                    til.setError(getString(R.string.amount_max_error));
+                    return;
+                }
+                callback.onPicked(Math.max(0, amt));
+                sheet.dismiss();
+            } catch (NumberFormatException e) {
+                til.setError(getString(R.string.amount_max_error));
+            }
+        });
+
+        sheet.setContentView(view);
+        if (sheet.getWindow() != null) {
+            sheet.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        sheet.setOnShowListener(d -> et.post(() -> {
+            et.requestFocus();
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT);
+            }
+        }));
+        sheet.show();
+    }
+
+    private static final class ConfirmEntryAdapter extends RecyclerView.Adapter<ConfirmEntryAdapter.VH> {
+        private final List<DemoDataStore.DemoEntry> items;
+
+        ConfirmEntryAdapter(List<DemoDataStore.DemoEntry> items) {
+            this.items = items;
+        }
+
+        @NonNull
+        @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_confirm_entry, parent, false);
+            return new VH(v);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int position) {
+            DemoDataStore.DemoEntry e = items.get(position);
+            h.tvNum.setText(e.number);
+            h.tvType.setText(e.type);
+            h.tvAmt.setText(DemoDataStore.formatRupees(e.amount));
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        static final class VH extends RecyclerView.ViewHolder {
+            final TextView tvNum;
+            final TextView tvType;
+            final TextView tvAmt;
+
+            VH(@NonNull View v) {
+                super(v);
+                tvNum = v.findViewById(R.id.tvConfirmNumber);
+                tvType = v.findViewById(R.id.tvConfirmType);
+                tvAmt = v.findViewById(R.id.tvConfirmAmt);
+            }
+        }
     }
 
     interface OnAmountPicked {
@@ -242,25 +431,26 @@ public class MarketPlayActivity extends AppCompatActivity {
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
             View v = inflater.inflate(R.layout.fragment_jodi, container, false);
+            MarketPlayViewModel vm = new ViewModelProvider(requireActivity()).get(MarketPlayViewModel.class);
             RecyclerView rv = v.findViewById(R.id.rvJodiGrid);
             rv.setLayoutManager(new GridLayoutManager(requireContext(), 5));
-            adapter = new JodiAdapter((MarketPlayActivity) requireActivity());
+            adapter = new JodiAdapter((MarketPlayActivity) requireActivity(), vm);
             rv.setAdapter(adapter);
+            vm.getRefreshVersion().observe(getViewLifecycleOwner(), ver -> {
+                if (adapter != null) adapter.notifyDataSetChanged();
+            });
             return v;
-        }
-
-        void refresh() {
-            if (adapter != null) {
-                adapter.notifyDataSetChanged();
-            }
         }
     }
 
     private static final class JodiAdapter extends RecyclerView.Adapter<JodiAdapter.VH> {
         private final MarketPlayActivity host;
+        private final MarketPlayViewModel vm;
+        private String lastAnimatedKey = null;
 
-        JodiAdapter(MarketPlayActivity host) {
+        JodiAdapter(MarketPlayActivity host, MarketPlayViewModel vm) {
             this.host = host;
+            this.vm = vm;
         }
 
         @NonNull
@@ -273,7 +463,8 @@ public class MarketPlayActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             String key = String.format(Locale.US, "%02d", position);
-            Integer amtObj = host.jodiAmounts.get(key);
+            Map<String, Integer> map = vm.getJodiAmounts();
+            Integer amtObj = map.get(key);
             int amt = amtObj != null ? amtObj : 0;
             boolean selected = amt > 0;
 
@@ -283,8 +474,11 @@ public class MarketPlayActivity extends AppCompatActivity {
                 h.card.setStrokeWidth(0);
                 h.tvNum.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_primary_container));
                 h.tvAmt.setVisibility(View.VISIBLE);
-                h.tvAmt.setTextColor(ContextCompat.getColor(host, R.color.accent_sky));
                 h.tvAmt.setText("₹" + amt);
+                if (key.equals(lastAnimatedKey)) {
+                    lastAnimatedKey = null;
+                    AnimUtils.dropChip(h.tvAmt);
+                }
             } else {
                 h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.md_theme_surface_card));
                 h.card.setStrokeWidth(0);
@@ -293,15 +487,15 @@ public class MarketPlayActivity extends AppCompatActivity {
             }
 
             AnimUtils.attachPressScale(h.card);
-            h.card.setOnClickListener(v -> host.showAmountDialog("Jodi " + key, amt, newAmt -> {
-                if (newAmt > 0) {
-                    host.jodiAmounts.put(key, newAmt);
-                } else {
-                    host.jodiAmounts.remove(key);
-                }
-                notifyItemChanged(h.getAdapterPosition());
-                host.updateTotal();
-            }));
+            h.card.setOnClickListener(v -> {
+                AnimUtils.lightHaptic(v);
+                host.showAmountDialog("Jodi " + key, amt, newAmt -> {
+                    if (newAmt > 0) {
+                        lastAnimatedKey = key;
+                    }
+                    vm.putJodiAmount(key, newAmt);
+                });
+            });
         }
 
         @Override
@@ -325,6 +519,7 @@ public class MarketPlayActivity extends AppCompatActivity {
 
     // --- TAB 2: CROSSING ---
     public static class CrossingFragment extends Fragment {
+        private MarketPlayViewModel vm;
         private EditText etDigits;
         private EditText etAmount;
         private MaterialCheckBox cbWithJoda;
@@ -332,11 +527,13 @@ public class MarketPlayActivity extends AppCompatActivity {
         private CrossingAdapter adapter;
         private final List<String> numbers = new ArrayList<>();
         private int perNumberAmount = 0;
+        private boolean suppressEvents = false;
 
         @Nullable
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
             View v = inflater.inflate(R.layout.fragment_crossing, container, false);
+            vm = new ViewModelProvider(requireActivity()).get(MarketPlayViewModel.class);
             etDigits = v.findViewById(R.id.etCrossingDigits);
             etAmount = v.findViewById(R.id.etCrossingAmount);
             cbWithJoda = v.findViewById(R.id.cbWithJoda);
@@ -346,24 +543,49 @@ public class MarketPlayActivity extends AppCompatActivity {
             adapter = new CrossingAdapter();
             rv.setAdapter(adapter);
 
+            syncFromViewModel();
+
             TextWatcher watcher = new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-                @Override public void onTextChanged(CharSequence s, int start, int before, int count) { recompute(); }
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    if (!suppressEvents) recompute();
+                }
                 @Override public void afterTextChanged(Editable s) {}
             };
             etDigits.addTextChangedListener(watcher);
             etAmount.addTextChangedListener(watcher);
-            cbWithJoda.setOnCheckedChangeListener((btn, checked) -> recompute());
+            cbWithJoda.setOnCheckedChangeListener((btn, checked) -> {
+                if (!suppressEvents) recompute();
+            });
+
+            vm.getRefreshVersion().observe(getViewLifecycleOwner(), ver -> syncFromViewModel());
             return v;
         }
 
-        private void recompute() {
-            MarketPlayActivity host = (MarketPlayActivity) requireActivity();
-            host.crossingAmounts.clear();
-            numbers.clear();
+        private void syncFromViewModel() {
+            if (etDigits == null || etAmount == null || cbWithJoda == null) return;
+            String dVal = vm.getCrossingDigits();
+            String aVal = vm.getCrossingAmountText();
+            boolean jVal = vm.isCrossingWithJoda();
 
-            String digitsRaw = etDigits.getText() != null ? etDigits.getText().toString().trim() : "";
-            String amtRaw = etAmount.getText() != null ? etAmount.getText().toString().trim() : "";
+            suppressEvents = true;
+            if (!dVal.equals(etDigits.getText().toString())) {
+                etDigits.setText(dVal);
+                etDigits.setSelection(dVal.length());
+            }
+            if (!aVal.equals(etAmount.getText().toString())) {
+                etAmount.setText(aVal);
+                etAmount.setSelection(aVal.length());
+            }
+            if (cbWithJoda.isChecked() != jVal) {
+                cbWithJoda.setChecked(jVal);
+            }
+            suppressEvents = false;
+            rebuildListOnly(dVal, aVal, jVal);
+        }
+
+        private void rebuildListOnly(String digitsRaw, String amtRaw, boolean withJoda) {
+            numbers.clear();
             perNumberAmount = 0;
             if (!amtRaw.isEmpty()) {
                 try {
@@ -371,35 +593,38 @@ public class MarketPlayActivity extends AppCompatActivity {
                 } catch (NumberFormatException ignored) {
                 }
             }
-
             Set<Character> unique = new LinkedHashSet<>();
             for (int i = 0; i < digitsRaw.length(); i++) {
                 char c = digitsRaw.charAt(i);
                 if (Character.isDigit(c)) unique.add(c);
             }
             List<Character> chars = new ArrayList<>(unique);
-            boolean withJoda = cbWithJoda.isChecked();
-
             for (int i = 0; i < chars.size(); i++) {
                 for (int j = 0; j < chars.size(); j++) {
                     if (!withJoda && i == j) continue;
-                    String pair = "" + chars.get(i) + chars.get(j);
-                    numbers.add(pair);
-                    if (perNumberAmount > 0) {
-                        host.crossingAmounts.put(pair, perNumberAmount);
-                    }
+                    numbers.add("" + chars.get(i) + chars.get(j));
                 }
             }
-
             tvEmpty.setVisibility(numbers.isEmpty() ? View.VISIBLE : View.GONE);
             adapter.notifyDataSetChanged();
-            host.updateTotal();
         }
 
-        void clearInputs() {
-            if (etDigits != null) etDigits.setText("");
-            if (etAmount != null) etAmount.setText("");
-            if (cbWithJoda != null) cbWithJoda.setChecked(false);
+        private void recompute() {
+            String digitsRaw = etDigits.getText() != null ? etDigits.getText().toString().trim() : "";
+            String amtRaw = etAmount.getText() != null ? etAmount.getText().toString().trim() : "";
+            boolean withJoda = cbWithJoda.isChecked();
+            rebuildListOnly(digitsRaw, amtRaw, withJoda);
+
+            Map<String, Integer> map = new LinkedHashMap<>();
+            if (perNumberAmount > 0) {
+                for (String pair : numbers) {
+                    map.put(pair, perNumberAmount);
+                }
+            }
+            vm.setCrossingState(digitsRaw, amtRaw, withJoda, map);
+            if (getActivity() instanceof MarketPlayActivity) {
+                ((MarketPlayActivity) getActivity()).updateTotal();
+            }
         }
 
         private final class CrossingAdapter extends RecyclerView.Adapter<CrossingAdapter.VH> {
@@ -449,45 +674,53 @@ public class MarketPlayActivity extends AppCompatActivity {
         public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
             View v = inflater.inflate(R.layout.fragment_haroof, container, false);
             MarketPlayActivity host = (MarketPlayActivity) requireActivity();
+            MarketPlayViewModel vm = new ViewModelProvider(host).get(MarketPlayViewModel.class);
 
             RecyclerView rvAnder = v.findViewById(R.id.rvAnder);
             rvAnder.setLayoutManager(new LinearLayoutManager(host));
-            anderAdapter = new HaroofAdapter(host, "A");
+            anderAdapter = new HaroofAdapter(host, vm, "A");
             rvAnder.setAdapter(anderAdapter);
 
             RecyclerView rvBahar = v.findViewById(R.id.rvBahar);
             rvBahar.setLayoutManager(new LinearLayoutManager(host));
-            baharAdapter = new HaroofAdapter(host, "B");
+            baharAdapter = new HaroofAdapter(host, vm, "B");
             rvBahar.setAdapter(baharAdapter);
-            return v;
-        }
 
-        void refresh() {
-            if (anderAdapter != null) anderAdapter.notifyDataSetChanged();
-            if (baharAdapter != null) baharAdapter.notifyDataSetChanged();
+            vm.getRefreshVersion().observe(getViewLifecycleOwner(), ver -> {
+                if (anderAdapter != null) anderAdapter.notifyDataSetChanged();
+                if (baharAdapter != null) baharAdapter.notifyDataSetChanged();
+            });
+            return v;
         }
     }
 
     private static final class HaroofAdapter extends RecyclerView.Adapter<HaroofAdapter.VH> {
         private final MarketPlayActivity host;
+        private final MarketPlayViewModel vm;
+        private String lastAnimatedKey = null;
         private final String prefix;
 
-        HaroofAdapter(MarketPlayActivity host, String prefix) {
+        HaroofAdapter(MarketPlayActivity host, MarketPlayViewModel vm, String prefix) {
             this.host = host;
+            this.vm = vm;
             this.prefix = prefix;
         }
 
         @NonNull
         @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_haroof_row, parent, false);
+            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_haroof_row, containerOrParent(parent), false);
             return new VH(v);
+        }
+
+        private ViewGroup containerOrParent(ViewGroup parent) {
+            return parent;
         }
 
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             String key = prefix + position;
-            Integer amtObj = host.haroofAmounts.get(key);
+            Integer amtObj = vm.getHaroofAmounts().get(key);
             int amt = amtObj != null ? amtObj : 0;
             boolean selected = amt > 0;
 
@@ -495,9 +728,9 @@ public class MarketPlayActivity extends AppCompatActivity {
                     ? R.drawable.bg_group_bottom : R.drawable.bg_group_mid);
             if (selected) {
                 h.root.setBackgroundTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(host, R.color.md_theme_primary_container)));
+                        ContextCompat.getColor(host, R.color.accent_sky_soft)));
                 h.tvAmt.setText("₹" + amt);
-                h.tvAmt.setTextColor(ContextCompat.getColor(host, R.color.md_theme_primary));
+                h.tvAmt.setTextColor(ContextCompat.getColor(host, R.color.accent_sky));
                 h.tvLabel.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_primary_container));
             } else {
                 h.root.setBackgroundTintList(null);
@@ -508,15 +741,7 @@ public class MarketPlayActivity extends AppCompatActivity {
             h.tvLabel.setText(key);
 
             AnimUtils.attachPressScale(h.root);
-            h.root.setOnClickListener(v -> host.showAmountDialog("Haroof " + key, amt, newAmt -> {
-                if (newAmt > 0) {
-                    host.haroofAmounts.put(key, newAmt);
-                } else {
-                    host.haroofAmounts.remove(key);
-                }
-                notifyItemChanged(h.getAdapterPosition());
-                host.updateTotal();
-            }));
+            h.root.setOnClickListener(v -> host.showAmountDialog("Haroof " + key, amt, newAmt -> vm.putHaroofAmount(key, newAmt)));
         }
 
         @Override

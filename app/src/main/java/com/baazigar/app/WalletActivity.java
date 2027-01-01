@@ -32,7 +32,8 @@ public class WalletActivity extends AppCompatActivity {
 
     private static final int FILTER_ALL = 0;
     private static final int FILTER_ADDED = 1;
-    private static final int FILTER_WITHDRAWN = 2;
+    private static final int FILTER_ENTRIES = 2;
+    private static final int FILTER_WITHDRAWN = 3;
 
     private ActivityWalletBinding binding;
     private final List<DemoDataStore.WalletTxn> visibleTxns = new ArrayList<>();
@@ -76,6 +77,7 @@ public class WalletActivity extends AppCompatActivity {
 
         binding.btnFilterAll.setOnClickListener(v -> applyFilter(FILTER_ALL));
         binding.btnFilterAdded.setOnClickListener(v -> applyFilter(FILTER_ADDED));
+        binding.btnFilterEntries.setOnClickListener(v -> applyFilter(FILTER_ENTRIES));
         binding.btnFilterWithdrawn.setOnClickListener(v -> applyFilter(FILTER_WITHDRAWN));
 
         adapter = new TransactionAdapter(visibleTxns);
@@ -89,14 +91,26 @@ public class WalletActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         refreshUi();
+        String pending = DemoDataStore.consumePendingBannerMessage();
+        if (pending != null) {
+            Snackbar.make(binding.root, pending, Snackbar.LENGTH_SHORT).show();
+        }
     }
 
     private void quickAdd(int amount) {
         int prev = DemoDataStore.getBalance();
-        DemoDataStore.addDemoCash(amount);
+        String txnId = DemoDataStore.addDemoCash(amount);
         AnimUtils.animateRupees(binding.tvAvailableBalance, prev, DemoDataStore.getBalance());
         rebuildVisibleTransactions();
-        Snackbar.make(binding.root, "Demo +" + DemoDataStore.formatRupees(amount) + " added", Snackbar.LENGTH_SHORT).show();
+        Snackbar.make(binding.root, "DEMO: +" + DemoDataStore.formatRupees(amount) + " added", Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo_label, v -> {
+                    int beforeUndo = DemoDataStore.getBalance();
+                    if (DemoDataStore.undoDemoRecharge(txnId, amount)) {
+                        AnimUtils.animateRupees(binding.tvAvailableBalance, beforeUndo, DemoDataStore.getBalance());
+                        rebuildVisibleTransactions();
+                    }
+                })
+                .show();
     }
 
     private void applyFilter(int filter) {
@@ -110,6 +124,8 @@ public class WalletActivity extends AppCompatActivity {
         binding.btnFilterAll.setTextColor(filter == FILTER_ALL ? onPrimary : onVariant);
         binding.btnFilterAdded.setBackgroundTintList(ColorStateList.valueOf(filter == FILTER_ADDED ? primary : cardBg));
         binding.btnFilterAdded.setTextColor(filter == FILTER_ADDED ? onPrimary : onVariant);
+        binding.btnFilterEntries.setBackgroundTintList(ColorStateList.valueOf(filter == FILTER_ENTRIES ? primary : cardBg));
+        binding.btnFilterEntries.setTextColor(filter == FILTER_ENTRIES ? onPrimary : onVariant);
         binding.btnFilterWithdrawn.setBackgroundTintList(ColorStateList.valueOf(filter == FILTER_WITHDRAWN ? primary : cardBg));
         binding.btnFilterWithdrawn.setTextColor(filter == FILTER_WITHDRAWN ? onPrimary : onVariant);
 
@@ -126,9 +142,14 @@ public class WalletActivity extends AppCompatActivity {
     private void rebuildVisibleTransactions() {
         visibleTxns.clear();
         for (DemoDataStore.WalletTxn txn : DemoDataStore.getTransactions()) {
+            boolean isAdded = DemoDataStore.TYPE_RECHARGE.equals(txn.type)
+                    || DemoDataStore.TYPE_BONUS.equals(txn.type);
+            boolean isEntry = DemoDataStore.TYPE_ENTRY.equals(txn.type);
+            boolean isWithdrawn = DemoDataStore.TYPE_WITHDRAWAL.equals(txn.type);
             if (currentFilter == FILTER_ALL
-                    || (currentFilter == FILTER_ADDED && txn.isCredit)
-                    || (currentFilter == FILTER_WITHDRAWN && !txn.isCredit)) {
+                    || (currentFilter == FILTER_ADDED && isAdded)
+                    || (currentFilter == FILTER_ENTRIES && isEntry)
+                    || (currentFilter == FILTER_WITHDRAWN && isWithdrawn)) {
                 visibleTxns.add(txn);
             }
         }

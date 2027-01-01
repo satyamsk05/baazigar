@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardJodi"
     android:layout_width="match_parent"
-    android:layout_height="64dp"
+    android:layout_height="68dp"
     android:layout_margin="4dp"
     android:clickable="true"
     android:focusable="true"
@@ -13,29 +13,36 @@
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:padding="4dp">
 
         <TextView
             android:id="@+id/tvJodiNumber"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center"
             android:fontFamily="sans-serif-medium"
             android:fontFeatureSettings="tnum"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="17sp" />
+            android:textSize="18sp" />
 
+        <!-- Playful chip badge that drops onto the selected tile -->
         <TextView
             android:id="@+id/tvJodiAmount"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="20dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:background="@drawable/bg_jodi_chip"
+            android:elevation="3dp"
             android:fontFamily="sans-serif-medium"
             android:fontFeatureSettings="tnum"
-            android:textColor="@color/md_theme_primary"
-            android:textSize="11sp"
+            android:gravity="center"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
             android:visibility="gone" />
-    </LinearLayout>
+    </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -10,11 +10,11 @@
     android:paddingEnd="24dp"
     android:paddingBottom="14dp">
 
-    <!-- Compact Floating Pill Dock with SINGLE Gliding White Bubble -->
+    <!-- Compact 3-Tab Labeled Floating Pill Dock with SINGLE Gliding White Bubble -->
     <FrameLayout
         android:id="@+id/navDockBar"
         android:layout_width="wrap_content"
-        android:layout_height="60dp"
+        android:layout_height="68dp"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_nav_pill_dock"
         android:elevation="12dp"
@@ -23,97 +23,98 @@
         <!-- Single smoothly gliding white bubble (moves via translationX) -->
         <View
             android:id="@+id/navActiveBubble"
-            android:layout_width="52dp"
-            android:layout_height="48dp"
+            android:layout_width="96dp"
+            android:layout_height="56dp"
             android:background="@drawable/bg_nav_active_bubble"
             android:elevation="2dp" />
 
-        <!-- 5 Fixed 52dp Icon Slots -->
+        <!-- 3 Fixed 96dp Labeled Tab Slots (Home, Chart, Match) -->
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
+            android:layout_height="56dp"
             android:elevation="4dp"
             android:orientation="horizontal">
 
-            <FrameLayout
+            <LinearLayout
                 android:id="@+id/navItemHome"
-                android:layout_width="52dp"
-                android:layout_height="48dp"
+                android:layout_width="96dp"
+                android:layout_height="56dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconHome"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_home"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_home" />
-            </FrameLayout>
 
-            <FrameLayout
+                <TextView
+                    android:id="@+id/navLabelHome"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/nav_home"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/navItemChart"
-                android:layout_width="52dp"
-                android:layout_height="48dp"
+                android:layout_width="96dp"
+                android:layout_height="56dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconChart"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_chart"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_chart_outline" />
-            </FrameLayout>
 
-            <FrameLayout
+                <TextView
+                    android:id="@+id/navLabelChart"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/nav_chart"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/navItemMatch"
-                android:layout_width="52dp"
-                android:layout_height="48dp"
+                android:layout_width="96dp"
+                android:layout_height="56dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/navIconMatch"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_match"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_match_outline" />
-            </FrameLayout>
 
-            <FrameLayout
-                android:id="@+id/navItemChat"
-                android:layout_width="52dp"
-                android:layout_height="48dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/navIconChat"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_chat"
-                    android:src="@drawable/ic_chat" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/navItemShare"
-                android:layout_width="52dp"
-                android:layout_height="48dp"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/navIconShare"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/nav_share"
-                    android:src="@drawable/ic_share" />
-            </FrameLayout>
+                <TextView
+                    android:id="@+id/navLabelMatch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/nav_match"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 
