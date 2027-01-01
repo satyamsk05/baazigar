@@ -12,13 +12,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="104dp">
+        android:paddingBottom="120dp">
 
-        <!-- Full-Bleed Scenic Sky & Meadow Top Stage -->
+        <!-- Full-Bleed Scenic Sky & Meadow Top Stage (~200dp) -->
         <FrameLayout
             android:id="@+id/scenicStage"
             android:layout_width="match_parent"
-            android:layout_height="292dp">
+            android:layout_height="200dp">
 
             <ImageView
                 android:layout_width="match_parent"
@@ -27,7 +27,7 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/bg_scenic_header" />
 
-            <!-- Floating Top Pills -->
+            <!-- Floating Top Pills (48dp touch targets) -->
             <LinearLayout
                 android:id="@+id/topBar"
                 android:layout_width="match_parent"
@@ -35,13 +35,13 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
-                android:paddingTop="14dp"
+                android:paddingTop="12dp"
                 android:paddingEnd="16dp">
 
                 <FrameLayout
                     android:id="@+id/btnMenu"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_white_chip"
                     android:clickable="true"
                     android:elevation="2dp"
@@ -63,7 +63,7 @@
 
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/bg_white_chip"
                     android:elevation="2dp"
                     android:gravity="center_vertical"
@@ -93,9 +93,9 @@
                     android:layout_weight="1" />
 
                 <FrameLayout
-                    android:id="@+id/actionSupport"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:id="@+id/actionShare"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_white_chip"
                     android:clickable="true"
                     android:elevation="2dp"
@@ -105,8 +105,8 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_gravity="center"
-                        android:contentDescription="@string/action_support"
-                        android:src="@drawable/ic_support"
+                        android:contentDescription="@string/nav_share"
+                        android:src="@drawable/ic_share"
                         app:tint="#141517" />
                 </FrameLayout>
             </LinearLayout>
@@ -114,10 +114,10 @@
             <!-- Cute Waving Mascot in Meadow -->
             <ImageView
                 android:id="@+id/ivMascot"
-                android:layout_width="148dp"
-                android:layout_height="148dp"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
                 android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="56dp"
+                android:layout_marginBottom="46dp"
                 android:contentDescription="@string/app_name"
                 android:src="@drawable/ic_baazigar_mascot" />
 
@@ -126,15 +126,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="40dp"
+                android:layout_marginBottom="32dp"
                 android:fontFamily="sans-serif-medium"
-                android:shadowColor="#55000000"
+                android:shadowColor="#88000000"
                 android:shadowDx="0"
                 android:shadowDy="1"
                 android:shadowRadius="4"
-                android:text="Hi, Satyam • Live"
+                android:text="@string/greeting_demo_live"
                 android:textColor="@android:color/white"
-                android:textSize="15sp" />
+                android:textSize="14sp" />
         </FrameLayout>
 
         <!-- Overlapping Soft White Rounded Sheet -->
@@ -209,29 +209,13 @@
                             android:textSize="15sp" />
                     </LinearLayout>
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:orientation="horizontal">
-
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:background="@drawable/bg_dot_blue" />
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="8dp" android:background="@drawable/bg_dot_blue" />
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="8dp" android:background="@drawable/bg_dot_blue" />
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="8dp" android:background="@drawable/bg_dot_muted" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:background="@drawable/bg_dot_blue" />
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="8dp" android:background="@drawable/bg_dot_muted" />
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="8dp" android:background="@drawable/bg_dot_muted" />
-                        <View android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="8dp" android:background="@drawable/bg_dot_muted" />
-                    </LinearLayout>
+                        android:layout_marginTop="12dp"
+                        android:text="@string/demo_coins_subtitle"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="12sp" />
 
                     <View
                         android:layout_width="0dp"
@@ -241,7 +225,7 @@
                     <LinearLayout
                         android:id="@+id/actionAddCash"
                         android:layout_width="match_parent"
-                        android:layout_height="38dp"
+                        android:layout_height="48dp"
                         android:layout_marginTop="16dp"
                         android:background="@drawable/bg_inner_white"
                         android:clickable="true"
@@ -254,7 +238,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="+ Add cash"
+                            android:text="@string/add_cash_short"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="13sp" />
                     </LinearLayout>

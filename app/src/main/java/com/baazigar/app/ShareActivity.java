@@ -55,8 +55,7 @@ public class ShareActivity extends AppCompatActivity {
         binding.cardReferralCode.setOnClickListener(v -> copyToClipboard("Referral code", code));
         AnimUtils.attachPressScale(
                 binding.btnBack, binding.cardReferralCode, binding.btnInviteNow,
-                binding.shareWhatsApp, binding.shareTelegram, binding.shareSms, binding.shareCopyLink,
-                binding.btnSupport247
+                binding.shareWhatsApp, binding.shareTelegram, binding.shareSms, binding.shareCopyLink
         );
         binding.shareCopyLink.setOnClickListener(v -> copyToClipboard("Link", SHARE_LINK));
         binding.shareWhatsApp.setOnClickListener(v -> shareText(shareText));
@@ -71,7 +70,6 @@ public class ShareActivity extends AppCompatActivity {
             }
         });
         binding.btnInviteNow.setOnClickListener(v -> shareText(shareText));
-        binding.btnSupport247.setOnClickListener(v -> SupportSheetHelper.show(this, binding.root));
     }
 
     private void copyToClipboard(String label, String value) {

@@ -85,7 +85,7 @@ public class HomeFragment extends Fragment {
         View actionAddCash = rootView.findViewById(R.id.actionAddCash);
         View actionWithdraw = rootView.findViewById(R.id.actionWithdraw);
         View actionRefer = rootView.findViewById(R.id.actionRefer);
-        View actionSupport = rootView.findViewById(R.id.actionSupport);
+        View actionShare = rootView.findViewById(R.id.actionShare);
         ImageView ivMascot = rootView.findViewById(R.id.ivMascot);
 
         btnMenu.setOnClickListener(v -> {
@@ -98,9 +98,9 @@ public class HomeFragment extends Fragment {
         actionAddCash.setOnClickListener(v -> openSlide(new Intent(requireContext(), RechargeActivity.class)));
         actionWithdraw.setOnClickListener(v -> openSlide(new Intent(requireContext(), WithdrawActivity.class)));
         actionRefer.setOnClickListener(v -> openSlide(new Intent(requireContext(), ShareActivity.class)));
-        actionSupport.setOnClickListener(v -> SupportSheetHelper.show(requireActivity(), rootView));
+        actionShare.setOnClickListener(v -> openSlide(new Intent(requireContext(), ShareActivity.class)));
 
-        AnimUtils.attachPressScale(btnMenu, pillWallet, cardLiveGames, actionAddCash, actionWithdraw, actionRefer, actionSupport);
+        AnimUtils.attachPressScale(btnMenu, pillWallet, cardLiveGames, actionAddCash, actionWithdraw, actionRefer, actionShare);
 
         // Gentle breathing mascot motion in meadow
         float floatPx = 5f * getResources().getDisplayMetrics().density;
@@ -119,20 +119,25 @@ public class HomeFragment extends Fragment {
         categoryAdapter = new CategoryAdapter(visibleCategories, item -> {
             if ("Markets".equals(item.title)) {
                 openSlide(new Intent(requireContext(), MarketsActivity.class));
+            } else if ("My Entries".equals(item.title)) {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).jumpToTab(2);
+                }
             } else {
-                showToast(item.title + " • " + item.countLabel);
+                openSlide(new Intent(requireContext(), MarketsActivity.class));
             }
         });
         rvCategories.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         rvCategories.setAdapter(categoryAdapter);
 
         recentAdapter = new RecentGameAdapter(visibleRecent, item -> {
-            if ("Faridabad".equals(item.title)) {
+            DemoDataStore.MarketItem m = DemoDataStore.getMarketByName(item.title);
+            if (m != null) {
                 Intent i = new Intent(requireContext(), MarketPlayActivity.class);
-                i.putExtra(MarketPlayActivity.EXTRA_MARKET_NAME, item.title);
+                i.putExtra(MarketPlayActivity.EXTRA_MARKET_NAME, m.name);
                 openSlide(i);
             } else {
-                showToast(item.title + " (demo)");
+                showToast(item.title + " (" + getString(R.string.demo_mode_note) + ")");
             }
         });
         rvRecent.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -187,31 +192,30 @@ public class HomeFragment extends Fragment {
         if (tvTopBalance != null) {
             tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
         }
+        if (tvPlayNowLabel != null) {
+            int openCount = 0;
+            for (DemoDataStore.MarketItem m : DemoDataStore.getMarkets()) {
+                if (!DemoDataStore.isMarketClosed(m)) openCount++;
+            }
+            tvPlayNowLabel.setText(String.valueOf(openCount));
+        }
+        if (categoryAdapter != null) {
+            allCategories.clear();
+            allCategories.addAll(DemoDataStore.getCategories());
+            filterLists(etSearch != null && etSearch.getText() != null ? etSearch.getText().toString() : "");
+        }
     }
 
     public void applyLanguage(boolean hindi) {
         if (rootView == null) return;
-        if (hindi) {
-            tvGreeting.setText("नमस्ते, Satyam • लाइव");
-            tvHeroTitle.setText("लाइव गेम्स");
-            tvHeroSubtitle.setText("खुला है");
-            tvPlayNowLabel.setText("6");
-            tvActionAdd.setText("+ पैसे जोड़ें");
-            tvActionWithdraw.setText("निकासी");
-            tvBrowseTitle.setText("गेम्स देखें");
-            tvRecentTitle.setText("हाल ही में खेले");
-            btnClearRecent.setText("साफ़ करें");
-        } else {
-            tvGreeting.setText("Hi, Satyam • Live");
-            tvHeroTitle.setText(R.string.live_games_title);
-            tvHeroSubtitle.setText("Open now");
-            tvPlayNowLabel.setText("6");
-            tvActionAdd.setText("+ Add cash");
-            tvActionWithdraw.setText(R.string.action_withdraw);
-            tvBrowseTitle.setText(R.string.section_browse_games);
-            tvRecentTitle.setText(R.string.section_recently_played);
-            btnClearRecent.setText(R.string.clear_label);
-        }
+        tvGreeting.setText(R.string.greeting_demo_live);
+        tvHeroTitle.setText(R.string.live_games_title);
+        tvHeroSubtitle.setText(R.string.open_now_label);
+        tvActionAdd.setText(R.string.add_cash_short);
+        tvActionWithdraw.setText(R.string.action_withdraw);
+        tvBrowseTitle.setText(R.string.section_browse_games);
+        tvRecentTitle.setText(R.string.section_recently_played);
+        btnClearRecent.setText(R.string.clear_label);
     }
 
     private void filterLists(String query) {

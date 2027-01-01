@@ -29,7 +29,7 @@ import com.google.android.material.snackbar.Snackbar;
 public class MainActivity extends AppCompatActivity {
 
     private static final long AUTO_CHECK_INTERVAL_MS = 30_000L;
-    private static final float TAB_SLOT_DP = 52f;
+    private static final float TAB_SLOT_DP = 96f;
 
     private ActivityMainBinding binding;
     private GitHubUpdateManager updateManager;
@@ -156,14 +156,10 @@ public class MainActivity extends AppCompatActivity {
         View itemHome = binding.bottomNav25d.navItemHome;
         View itemChart = binding.bottomNav25d.navItemChart;
         View itemMatch = binding.bottomNav25d.navItemMatch;
-        View itemChat = binding.bottomNav25d.navItemChat;
-        View itemShare = binding.bottomNav25d.navItemShare;
 
         itemHome.setOnClickListener(v -> binding.mainPager.setCurrentItem(0, true));
         itemChart.setOnClickListener(v -> binding.mainPager.setCurrentItem(1, true));
         itemMatch.setOnClickListener(v -> binding.mainPager.setCurrentItem(2, true));
-        itemChat.setOnClickListener(v -> SupportSheetHelper.show(this, binding.mainContent));
-        itemShare.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, ShareActivity.class)));
 
         int currentPos = binding.mainPager.getCurrentItem();
         updateNavIcons(currentPos);
@@ -180,10 +176,11 @@ public class MainActivity extends AppCompatActivity {
         int inactive = ContextCompat.getColor(this, R.color.nav_inactive_icon);
 
         setIcon(binding.bottomNav25d.navIconHome, activePos == 0 ? R.drawable.ic_home : R.drawable.ic_home_outline, activePos == 0 ? active : inactive);
+        binding.bottomNav25d.navLabelHome.setTextColor(activePos == 0 ? active : inactive);
         setIcon(binding.bottomNav25d.navIconChart, activePos == 1 ? R.drawable.ic_chart_filled : R.drawable.ic_chart_outline, activePos == 1 ? active : inactive);
+        binding.bottomNav25d.navLabelChart.setTextColor(activePos == 1 ? active : inactive);
         setIcon(binding.bottomNav25d.navIconMatch, activePos == 2 ? R.drawable.ic_match : R.drawable.ic_match_outline, activePos == 2 ? active : inactive);
-        setIcon(binding.bottomNav25d.navIconChat, R.drawable.ic_chat, inactive);
-        setIcon(binding.bottomNav25d.navIconShare, R.drawable.ic_share, inactive);
+        binding.bottomNav25d.navLabelMatch.setTextColor(activePos == 2 ? active : inactive);
     }
 
     private void setIcon(ImageView view, int resId, int tintColor) {
@@ -193,6 +190,10 @@ public class MainActivity extends AppCompatActivity {
 
     public void openDrawer() {
         binding.drawerLayout.openDrawer(GravityCompat.START);
+    }
+
+    public void jumpToTab(int tabIndex) {
+        binding.mainPager.setCurrentItem(tabIndex, true);
     }
 
     private void setupDrawer() {
@@ -206,21 +207,13 @@ public class MainActivity extends AppCompatActivity {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
             AnimUtils.startSlide(this, new Intent(this, WalletActivity.class));
         });
-        binding.drawerContent.menuProfile.setOnClickListener(v -> {
-            binding.drawerLayout.closeDrawer(GravityCompat.START);
-            showInfoDialog(getString(R.string.menu_profile), "Satyam • ID: BZ1024");
-        });
         binding.drawerContent.menuDisclaimer.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
-            showInfoDialog(getString(R.string.menu_disclaimer), "Demo UI app built with soft scenic design.");
+            showInfoDialog(getString(R.string.menu_disclaimer), getString(R.string.disclaimer_body));
         });
-        binding.drawerContent.menuWhatsApp.setOnClickListener(v -> {
+        binding.drawerContent.menuShare.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
-            SupportSheetHelper.show(this, binding.mainContent);
-        });
-        binding.drawerContent.menuTelegram.setOnClickListener(v -> {
-            binding.drawerLayout.closeDrawer(GravityCompat.START);
-            SupportSheetHelper.show(this, binding.mainContent);
+            AnimUtils.startSlide(this, new Intent(this, ShareActivity.class));
         });
         binding.drawerContent.menuChart.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
@@ -239,11 +232,6 @@ public class MainActivity extends AppCompatActivity {
         binding.drawerContent.btnThemeLight.setOnClickListener(v -> selectTheme(AppCompatDelegate.MODE_NIGHT_NO));
         binding.drawerContent.btnThemeDark.setOnClickListener(v -> selectTheme(AppCompatDelegate.MODE_NIGHT_YES));
         renderThemeSwitcher();
-
-        binding.drawerContent.btnLogout.setOnClickListener(v -> {
-            binding.drawerLayout.closeDrawer(GravityCompat.START);
-            showInfoDialog(getString(R.string.logout_label), "Demo session active.");
-        });
     }
 
     private void selectTheme(int mode) {
@@ -274,6 +262,8 @@ public class MainActivity extends AppCompatActivity {
     private void applyLanguage(boolean hindi, boolean persist) {
         if (persist) {
             DemoDataStore.setHindi(hindi);
+            AppCompatDelegate.setApplicationLocales(
+                    androidx.core.os.LocaleListCompat.forLanguageTags(hindi ? "hi" : "en"));
         }
         int primary = ContextCompat.getColor(this, R.color.md_theme_primary);
         int onPrimary = ContextCompat.getColor(this, R.color.md_theme_on_primary);

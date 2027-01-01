@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Baazigar</string>
-    <string name="greeting_user">Hi, Satyam</string>
-    <string name="user_name">Satyam</string>
-    <string name="user_id_label">ID • BZ1024</string>
+    <string name="greeting_user">Hi, Demo Player</string>
+    <string name="greeting_demo_live">Demo Player • Play Mode</string>
+    <string name="demo_coins_subtitle">Play money only</string>
+    <string name="add_cash_short">+ Add demo</string>
+    <string name="open_now_label">Open now</string>
+    <string name="user_name">Demo Player</string>
+    <string name="user_id_label">DEMO • LOCAL</string>
+    <string name="disclaimer_body">This app is a DEMO-ONLY UI prototype using play money. No real money, betting, UPI, or bank transfers occur. All data stays on this device.</string>
     <string name="wallet_label">Wallet</string>
     <string name="wallet_amount_zero">₹0</string>
     <string name="search_games_hint">Search games</string>
@@ -113,8 +118,6 @@
     <string name="step_1">Share your referral code with your friends</string>
     <string name="step_2">Your friend joins using your code</string>
     <string name="step_3">Earn demo rewards when they join</string>
-    <string name="trusted_title">100% Trusted Platform</string>
-    <string name="trusted_subtitle">Reach our support team anytime for help or questions about Baazigar.</string>
     <string name="support_24x7">Support 24×7</string>
 
     <!-- Contact Support Sheet -->
@@ -137,7 +140,7 @@
     <string name="crossing_numbers_title">Crossing numbers</string>
     <string name="col_number">Number</string>
     <string name="col_amount">Amount</string>
-    <string name="ander_label">ANDER</string>
+    <string name="ander_label">ANDAR</string>
     <string name="bahar_label">BAHAR</string>
     <string name="clear_selection">Clear</string>
     <string name="enter_demo_amount">Demo amount (₹)</string>

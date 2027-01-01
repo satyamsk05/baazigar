@@ -103,6 +103,12 @@ public class MarketPlayActivity extends AppCompatActivity {
         String marketName = viewModel.getMarketName();
         marketItem = DemoDataStore.getMarketByName(marketName);
         binding.tvMarketTitle.setText(marketName);
+        DemoDataStore.addRecentGame(new DemoDataStore.GameItem(
+                marketName,
+                "Demo Market",
+                R.drawable.ic_star,
+                R.color.md_theme_primary_container
+        ));
 
         binding.btnBack.setOnClickListener(v -> AnimUtils.finishSlide(this));
         binding.pillWallet.setOnClickListener(v -> AnimUtils.startSlide(this, new Intent(this, WalletActivity.class)));

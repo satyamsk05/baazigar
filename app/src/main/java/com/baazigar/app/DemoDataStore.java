@@ -133,6 +133,7 @@ public final class DemoDataStore {
     private static final String KEY_BONUS = "bonus";
     private static final String KEY_TXNS = "transactions_json";
     private static final String KEY_ENTRIES = "saved_demo_entries_json";
+    private static final String KEY_RECENT = "recent_games_json";
     private static final String KEY_RECENT_CLEARED = "recent_cleared";
     private static final String KEY_HINDI = "is_hindi";
     private static final String KEY_THEME_MODE = "theme_mode";
@@ -216,7 +217,23 @@ public final class DemoDataStore {
         }
 
         recentGames.clear();
-        if (!prefs.getBoolean(KEY_RECENT_CLEARED, false)) {
+        String recentJson = prefs.getString(KEY_RECENT, null);
+        if (recentJson != null) {
+            try {
+                JSONArray arr = new JSONArray(recentJson);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    recentGames.add(new GameItem(
+                            o.optString("title"),
+                            o.optString("subtitle"),
+                            o.optInt("iconRes", R.drawable.ic_star),
+                            o.optInt("bgColorRes", R.color.md_theme_primary_container)
+                    ));
+                }
+            } catch (Exception ignored) {
+                recentGames.clear();
+            }
+        } else if (!prefs.getBoolean(KEY_RECENT_CLEARED, false)) {
             seedDefaultRecent();
         }
     }
@@ -251,9 +268,8 @@ public final class DemoDataStore {
     }
 
     private static void seedDefaultRecent() {
-        recentGames.add(new GameItem("Mini Roulette", "Roulette • Demo", R.drawable.ic_roulette, R.color.tone_red_bg));
         recentGames.add(new GameItem("Faridabad", "Live Market • Demo", R.drawable.ic_star, R.color.md_theme_primary_container));
-        recentGames.add(new GameItem("Dice Classic", "Inout Games • Demo", R.drawable.ic_casino, R.color.md_theme_tertiary_container));
+        recentGames.add(new GameItem("Dubai Market", "Live Market • Demo", R.drawable.ic_bolt, R.color.tone_amber_bg));
     }
 
     private static void saveWallet() {
@@ -472,12 +488,51 @@ public final class DemoDataStore {
         return out;
     }
 
+    private static void saveRecentToPrefs() {
+        if (prefs == null) {
+            return;
+        }
+        JSONArray arr = new JSONArray();
+        try {
+            for (GameItem g : recentGames) {
+                JSONObject o = new JSONObject();
+                o.put("title", g.title);
+                o.put("subtitle", g.subtitle);
+                o.put("iconRes", g.iconRes);
+                o.put("bgColorRes", g.bgColorRes);
+                arr.put(o);
+            }
+        } catch (Exception ignored) {
+        }
+        prefs.edit()
+                .putString(KEY_RECENT, arr.toString())
+                .putBoolean(KEY_RECENT_CLEARED, recentGames.isEmpty())
+                .apply();
+    }
+
+    public static void addRecentGame(@NonNull GameItem item) {
+        for (int i = recentGames.size() - 1; i >= 0; i--) {
+            if (recentGames.get(i).title.equalsIgnoreCase(item.title)) {
+                recentGames.remove(i);
+            }
+        }
+        recentGames.add(0, item);
+        while (recentGames.size() > 6) {
+            recentGames.remove(recentGames.size() - 1);
+        }
+        saveRecentToPrefs();
+    }
+
     public static List<GameCategory> getCategories() {
         List<GameCategory> list = new ArrayList<>();
-        list.add(new GameCategory("Popular", "20 games", R.drawable.ic_star, R.color.md_theme_primary_container));
-        list.add(new GameCategory("Roulette", "13 games", R.drawable.ic_roulette, R.color.tone_red_bg));
-        list.add(new GameCategory("Inout Games", "17 games", R.drawable.ic_casino, R.color.md_theme_tertiary_container));
-        list.add(new GameCategory("Markets", "6 demo", R.drawable.ic_bolt, R.color.tone_amber_bg));
+        int marketCount = getMarkets().size();
+        int openCount = 0;
+        for (MarketItem m : getMarkets()) {
+            if (!isMarketClosed(m)) openCount++;
+        }
+        list.add(new GameCategory("Markets", openCount + "/" + marketCount + " open", R.drawable.ic_bolt, R.color.tone_amber_bg));
+        list.add(new GameCategory("Modes", "3 play modes", R.drawable.ic_star, R.color.md_theme_primary_container));
+        list.add(new GameCategory("My Entries", savedEntries.size() + " saved", R.drawable.ic_casino, R.color.md_theme_tertiary_container));
         return list;
     }
 
@@ -488,16 +543,17 @@ public final class DemoDataStore {
     public static void clearRecentGames() {
         recentGames.clear();
         if (prefs != null) {
-            prefs.edit().putBoolean(KEY_RECENT_CLEARED, true).apply();
+            prefs.edit()
+                    .putString(KEY_RECENT, "[]")
+                    .putBoolean(KEY_RECENT_CLEARED, true)
+                    .apply();
         }
     }
 
     public static void restoreRecentGames(@NonNull List<GameItem> snapshot) {
         recentGames.clear();
         recentGames.addAll(snapshot);
-        if (prefs != null) {
-            prefs.edit().putBoolean(KEY_RECENT_CLEARED, false).apply();
-        }
+        saveRecentToPrefs();
     }
 
     public static List<MarketItem> getMarkets() {
