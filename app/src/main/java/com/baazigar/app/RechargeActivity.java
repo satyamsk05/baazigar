@@ -117,6 +117,6 @@ public class RechargeActivity extends AppCompatActivity {
     }
 
     private void renderAmount() {
-        binding.tvAmountDisplay.setText("₹ " + currentAmount());
+        binding.tvAmountDisplay.setText(DemoDataStore.formatRupees(currentAmount()).replace("₹", "₹ "));
     }
 }

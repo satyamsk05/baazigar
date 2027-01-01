@@ -49,7 +49,7 @@ public class WithdrawActivity extends AppCompatActivity {
     }
 
     private void refreshBalance() {
-        binding.tvWithdrawable.setText("₹" + DemoDataStore.getBalance());
+        binding.tvWithdrawable.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
     }
 
     private void submitDemoWithdraw() {

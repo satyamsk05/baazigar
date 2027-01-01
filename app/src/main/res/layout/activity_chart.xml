@@ -162,6 +162,12 @@
         android:paddingEnd="16dp"
         android:paddingBottom="16dp" />
 
+    <!-- Hairline divider above Bottom Nav -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/md_theme_outline_variant" />
+
     <!-- Bottom Nav -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"

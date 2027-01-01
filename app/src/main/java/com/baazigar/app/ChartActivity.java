@@ -113,9 +113,11 @@ public class ChartActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.nav_home) {
                 finish();
+                overridePendingTransition(0, 0);
                 return false;
             } else if (id == R.id.nav_match) {
                 startActivity(new Intent(this, MatchActivity.class));
+                overridePendingTransition(0, 0);
                 finish();
                 return false;
             } else if (id == R.id.nav_chat) {
@@ -132,7 +134,7 @@ public class ChartActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        binding.tvTopBalance.setText("₹" + DemoDataStore.getBalance());
+        binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
         binding.bottomNav.setSelectedItemId(R.id.nav_chart);
     }
 
@@ -216,7 +218,9 @@ public class ChartActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull VH h, int position) {
             DemoDataStore.MarketItem item = items.get(position);
             int color = ContextCompat.getColor(h.itemView.getContext(), item.colorRes);
+            int textColor = ContextCompat.getColor(h.itemView.getContext(), item.textColorRes);
             h.tvAvatar.setText(item.initials);
+            h.tvAvatar.setTextColor(textColor);
             h.tvAvatar.setBackgroundTintList(ColorStateList.valueOf(color));
             h.tvName.setText(item.name);
 

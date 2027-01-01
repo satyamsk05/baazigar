@@ -1,45 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="md_theme_primary">#A8C7FA</color>
-    <color name="md_theme_on_primary">#062E6F</color>
-    <color name="md_theme_primary_container">#0842A0</color>
-    <color name="md_theme_on_primary_container">#D3E3FD</color>
+    <!-- Graphite & Emerald — Stock Android Material 3 Expressive (Dark) -->
+    <color name="md_theme_primary">#6EDB9F</color>
+    <color name="md_theme_on_primary">#003820</color>
+    <color name="md_theme_primary_container">#0E4F32</color>
+    <color name="md_theme_on_primary_container">#C4F3D7</color>
 
-    <color name="md_theme_secondary">#BFC7D8</color>
-    <color name="md_theme_on_secondary">#273141</color>
-    <color name="md_theme_secondary_container">#2A303B</color>
-    <color name="md_theme_on_secondary_container">#E2E8F4</color>
+    <color name="md_theme_secondary">#B1CCC0</color>
+    <color name="md_theme_on_secondary">#1D352B</color>
+    <color name="md_theme_secondary_container">#24302A</color>
+    <color name="md_theme_on_secondary_container">#DCE8E1</color>
 
-    <color name="md_theme_tertiary">#6DD58C</color>
-    <color name="md_theme_on_tertiary">#0A3818</color>
-    <color name="md_theme_tertiary_container">#0F5223</color>
-    <color name="md_theme_on_tertiary_container">#C4EED0</color>
+    <color name="md_theme_tertiary">#A8C7FA</color>
+    <color name="md_theme_on_tertiary">#062E6F</color>
+    <color name="md_theme_tertiary_container">#0842A0</color>
+    <color name="md_theme_on_tertiary_container">#D3E3FD</color>
 
-    <color name="md_theme_background">#121316</color>
-    <color name="md_theme_on_background">#E3E3E3</color>
-    <color name="md_theme_surface">#121316</color>
-    <color name="md_theme_surface_card">#1E2025</color>
-    <color name="md_theme_surface_container">#252830</color>
-    <color name="md_theme_on_surface">#E3E3E3</color>
-    <color name="md_theme_on_surface_variant">#C4C7C5</color>
-    <color name="md_theme_outline_variant">#363A42</color>
+    <color name="md_theme_background">#0F1311</color>
+    <color name="md_theme_on_background">#E2E7E4</color>
+    <color name="md_theme_surface">#0F1311</color>
+    <color name="md_theme_surface_card">#181E1B</color>
+    <color name="md_theme_surface_container">#202824</color>
+    <color name="md_theme_on_surface">#E2E7E4</color>
+    <color name="md_theme_on_surface_variant">#A9B4AE</color>
+    <color name="md_theme_outline_variant">#2D3832</color>
 
-    <color name="tone_lavender_bg">#332A52</color>
+    <color name="tone_lavender_bg">#2E2747</color>
     <color name="tone_lavender_fg">#D0BCFF</color>
-    <color name="tone_peach_bg">#472814</color>
+    <color name="tone_peach_bg">#422814</color>
     <color name="tone_peach_fg">#FFB784</color>
-    <color name="tone_red_bg">#4B1C1A</color>
+    <color name="tone_red_bg">#481D1B</color>
     <color name="tone_red_fg">#F2B8B5</color>
-    <color name="tone_amber_bg">#3D2E08</color>
+    <color name="tone_amber_bg">#3D2E0A</color>
     <color name="tone_amber_fg">#FCD34D</color>
 
-    <color name="live_dot">#6DD58C</color>
-    <color name="credit_green">#6DD58C</color>
+    <color name="live_dot">#6EDB9F</color>
+    <color name="credit_green">#6EDB9F</color>
 
     <color name="market_gali">#E91E63</color>
     <color name="market_faridabad">#D81B60</color>
-    <color name="market_ghaziabad">#9B59B6</color>
-    <color name="market_dubai">#7E57C2</color>
+    <color name="market_ghaziabad">#9B72DF</color>
+    <color name="market_dubai">#7E67D6</color>
     <color name="market_ganesh">#F4B400</color>
+    <color name="market_ganesh_text">#1F1A00</color>
     <color name="market_desawar">#26A69A</color>
 </resources>

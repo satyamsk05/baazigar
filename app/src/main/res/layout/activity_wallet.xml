@@ -71,14 +71,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Main Balance Card -->
+            <!-- Main Balance Card (Tinted M3 Expressive Primary Container) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@color/md_theme_surface_card"
+                app:cardBackgroundColor="@color/md_theme_primary_container"
                 app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -92,8 +92,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:alpha="0.82"
                         android:text="@string/available_balance"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="@color/md_theme_on_primary_container"
                         android:textSize="14sp" />
 
                     <TextView
@@ -102,17 +103,18 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="sans-serif-medium"
-                        android:letterSpacing="-0.02"
-                        android:text="₹0"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="42sp" />
+                        android:fontFeatureSettings="tnum"
+                        android:letterSpacing="-0.03"
+                        android:text="₹1,050"
+                        android:textColor="@color/md_theme_on_primary_container"
+                        android:textSize="44sp" />
 
-                    <!-- Commission & Bonus split tonal box -->
+                    <!-- Commission & Bonus split white box -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:background="@drawable/bg_tonal_box"
+                        android:background="@drawable/bg_group_single"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingTop="14dp"
@@ -210,20 +212,20 @@
                             android:layout_height="52dp"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
-                            android:backgroundTint="@color/md_theme_primary_container"
+                            android:backgroundTint="@color/md_theme_surface_card"
                             android:fontFamily="sans-serif-medium"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:text="@string/action_withdraw"
                             android:textAllCaps="false"
-                            android:textColor="@color/md_theme_on_primary_container"
+                            android:textColor="@color/md_theme_primary"
                             android:textSize="15sp"
                             app:cornerRadius="26dp"
                             app:elevation="0dp"
                             app:icon="@drawable/ic_arrow_up"
                             app:iconGravity="textEnd"
                             app:iconPadding="6dp"
-                            app:iconTint="@color/md_theme_on_primary_container" />
+                            app:iconTint="@color/md_theme_primary" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

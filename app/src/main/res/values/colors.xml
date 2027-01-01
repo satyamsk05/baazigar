@@ -1,52 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Stock Android / Pixel Material 3 Light Palette -->
-    <color name="md_theme_primary">#0B57D0</color>
+    <!-- Graphite & Emerald — Stock Android Material 3 Expressive (Light) -->
+    <color name="md_theme_primary">#0D7A4C</color>
     <color name="md_theme_on_primary">#FFFFFF</color>
-    <color name="md_theme_primary_container">#D3E3FD</color>
-    <color name="md_theme_on_primary_container">#041E49</color>
+    <color name="md_theme_primary_container">#CBEFDB</color>
+    <color name="md_theme_on_primary_container">#052E1C</color>
 
-    <color name="md_theme_secondary">#4C5C74</color>
+    <color name="md_theme_secondary">#3F6353</color>
     <color name="md_theme_on_secondary">#FFFFFF</color>
-    <color name="md_theme_secondary_container">#E2E8F4</color>
-    <color name="md_theme_on_secondary_container">#1F2D42</color>
+    <color name="md_theme_secondary_container">#DCE8E1</color>
+    <color name="md_theme_on_secondary_container">#132A20</color>
 
-    <color name="md_theme_tertiary">#146C2E</color>
+    <color name="md_theme_tertiary">#0B57D0</color>
     <color name="md_theme_on_tertiary">#FFFFFF</color>
-    <color name="md_theme_tertiary_container">#C4EED0</color>
-    <color name="md_theme_on_tertiary_container">#072711</color>
+    <color name="md_theme_tertiary_container">#D3E3FD</color>
+    <color name="md_theme_on_tertiary_container">#041E49</color>
 
-    <color name="md_theme_background">#EFF3FA</color>
-    <color name="md_theme_on_background">#1F1F1F</color>
-    <color name="md_theme_surface">#EFF3FA</color>
+    <color name="md_theme_background">#F2F6F4</color>
+    <color name="md_theme_on_background">#161B18</color>
+    <color name="md_theme_surface">#F2F6F4</color>
     <color name="md_theme_surface_card">#FFFFFF</color>
-    <color name="md_theme_surface_container">#E7ECF5</color>
-    <color name="md_theme_on_surface">#1F1F1F</color>
-    <color name="md_theme_on_surface_variant">#444746</color>
-    <color name="md_theme_outline_variant">#D3DAE6</color>
+    <color name="md_theme_surface_container">#E6ECE8</color>
+    <color name="md_theme_on_surface">#161B18</color>
+    <color name="md_theme_on_surface_variant">#4B5550</color>
+    <color name="md_theme_outline_variant">#D4DFD8</color>
 
     <!-- Pastel M3 Accents -->
-    <color name="tone_lavender_bg">#ECE6FF</color>
-    <color name="tone_lavender_fg">#5B3FB8</color>
-    <color name="tone_peach_bg">#FFE8D9</color>
-    <color name="tone_peach_fg">#A64500</color>
-    <color name="tone_red_bg">#FCE8E6</color>
+    <color name="tone_lavender_bg">#ECE8FB</color>
+    <color name="tone_lavender_fg">#513EA8</color>
+    <color name="tone_peach_bg">#FFEBDC</color>
+    <color name="tone_peach_fg">#9C4200</color>
+    <color name="tone_red_bg">#FDECEB</color>
     <color name="tone_red_fg">#B3261E</color>
-    <color name="tone_amber_bg">#FEF3C7</color>
-    <color name="tone_amber_fg">#92400E</color>
+    <color name="tone_amber_bg">#FFF1D6</color>
+    <color name="tone_amber_fg">#8B5000</color>
 
-    <!-- Live Status -->
-    <color name="live_dot">#146C2E</color>
-    <color name="credit_green">#146C2E</color>
+    <!-- Status -->
+    <color name="live_dot">#0D7A4C</color>
+    <color name="credit_green">#0D7A4C</color>
 
     <!-- Market Circle Accents -->
-    <color name="market_gali">#E91E63</color>
-    <color name="market_faridabad">#D81B60</color>
-    <color name="market_ghaziabad">#8E44AD</color>
-    <color name="market_dubai">#5E35B1</color>
+    <color name="market_gali">#D81B60</color>
+    <color name="market_faridabad">#C2185B</color>
+    <color name="market_ghaziabad">#6A44B8</color>
+    <color name="market_dubai">#4A3DA8</color>
     <color name="market_ganesh">#F4B400</color>
-    <color name="market_desawar">#00897B</color>
+    <color name="market_ganesh_text">#1F1A00</color>
+    <color name="market_desawar">#00796B</color>
 
-    <color name="icon_bg">#0B57D0</color>
+    <color name="icon_bg">#0D7A4C</color>
     <color name="transparent">#00000000</color>
 </resources>

@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
@@ -140,6 +141,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                binding.btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
                 filterLists(s.toString());
             }
 
@@ -173,6 +175,10 @@ public class MainActivity extends AppCompatActivity {
         boolean empty = visibleRecent.isEmpty();
         binding.tvEmptyRecent.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.rvRecentGames.setVisibility(empty ? View.GONE : View.VISIBLE);
+        if (empty) {
+            String q = binding.etSearch.getText() != null ? binding.etSearch.getText().toString().trim() : "";
+            binding.tvEmptyRecent.setText(q.isEmpty() ? R.string.no_recent_games : R.string.no_games_found);
+        }
     }
 
     private void setupDrawer() {
@@ -211,8 +217,16 @@ public class MainActivity extends AppCompatActivity {
             runUpdateCheck(true);
         });
 
-        binding.drawerContent.btnLangEn.setOnClickListener(v -> applyLanguage(false));
-        binding.drawerContent.btnLangHi.setOnClickListener(v -> applyLanguage(true));
+        binding.drawerContent.btnLangEn.setOnClickListener(v -> applyLanguage(false, true));
+        binding.drawerContent.btnLangHi.setOnClickListener(v -> applyLanguage(true, true));
+        applyLanguage(DemoDataStore.isHindi(), false);
+
+        binding.drawerContent.btnThemeSystem.setOnClickListener(v -> selectTheme(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
+        binding.drawerContent.btnThemeLight.setOnClickListener(v -> selectTheme(AppCompatDelegate.MODE_NIGHT_NO));
+        binding.drawerContent.btnThemeDark.setOnClickListener(v -> selectTheme(AppCompatDelegate.MODE_NIGHT_YES));
+        renderThemeSwitcher();
+
+        binding.btnClearSearch.setOnClickListener(v -> binding.etSearch.setText(""));
 
         binding.drawerContent.btnLogout.setOnClickListener(v -> {
             binding.drawerLayout.closeDrawer(GravityCompat.START);
@@ -220,8 +234,38 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void applyLanguage(boolean hindi) {
+    private void selectTheme(int mode) {
+        if (DemoDataStore.getThemeMode() == mode) {
+            return;
+        }
+        binding.drawerLayout.closeDrawer(GravityCompat.START);
+        DemoDataStore.setThemeMode(mode);
+    }
+
+    private void renderThemeSwitcher() {
+        int mode = DemoDataStore.getThemeMode();
+        int primary = ContextCompat.getColor(this, R.color.md_theme_primary);
+        int onPrimary = ContextCompat.getColor(this, R.color.md_theme_on_primary);
+        int transparent = ContextCompat.getColor(this, android.R.color.transparent);
+        int onVariant = ContextCompat.getColor(this, R.color.md_theme_on_surface_variant);
+
+        boolean isSys = mode == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+        boolean isLight = mode == AppCompatDelegate.MODE_NIGHT_NO;
+        boolean isDark = mode == AppCompatDelegate.MODE_NIGHT_YES;
+
+        binding.drawerContent.btnThemeSystem.setBackgroundTintList(ColorStateList.valueOf(isSys ? primary : transparent));
+        binding.drawerContent.btnThemeSystem.setTextColor(isSys ? onPrimary : onVariant);
+        binding.drawerContent.btnThemeLight.setBackgroundTintList(ColorStateList.valueOf(isLight ? primary : transparent));
+        binding.drawerContent.btnThemeLight.setTextColor(isLight ? onPrimary : onVariant);
+        binding.drawerContent.btnThemeDark.setBackgroundTintList(ColorStateList.valueOf(isDark ? primary : transparent));
+        binding.drawerContent.btnThemeDark.setTextColor(isDark ? onPrimary : onVariant);
+    }
+
+    private void applyLanguage(boolean hindi, boolean persist) {
         isHindi = hindi;
+        if (persist) {
+            DemoDataStore.setHindi(hindi);
+        }
         int primary = ContextCompat.getColor(this, R.color.md_theme_primary);
         int onPrimary = ContextCompat.getColor(this, R.color.md_theme_on_primary);
         int secondaryContainer = ContextCompat.getColor(this, R.color.md_theme_secondary_container);
@@ -267,9 +311,11 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.nav_chart) {
                 startActivity(new Intent(this, ChartActivity.class));
+                overridePendingTransition(0, 0);
                 return false;
             } else if (id == R.id.nav_match) {
                 startActivity(new Intent(this, MatchActivity.class));
+                overridePendingTransition(0, 0);
                 return false;
             } else if (id == R.id.nav_chat) {
                 SupportSheetHelper.show(this, binding.mainContent);
@@ -290,13 +336,6 @@ public class MainActivity extends AppCompatActivity {
         startActivity(new Intent(this, MarketsActivity.class));
     }
 
-    private void shareApp() {
-        Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_TEXT, "Baazigar app: https://github.com/satyamsk05/baazigar/releases/latest");
-        startActivity(Intent.createChooser(intent, getString(R.string.nav_share)));
-    }
-
     private void showInfoDialog(String title, String message) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(title)
@@ -308,7 +347,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        String bal = "₹" + DemoDataStore.getBalance();
+        String bal = DemoDataStore.formatRupees(DemoDataStore.getBalance());
         binding.tvTopBalance.setText(bal);
         binding.drawerContent.tvDrawerBalance.setText(bal);
         binding.bottomNav.setSelectedItemId(R.id.nav_home);
@@ -439,6 +478,7 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             DemoDataStore.GameItem item = items.get(position);
+            h.container.setBackgroundResource(DemoDataStore.groupedBackgroundRes(position, items.size()));
             h.tvName.setText(item.title);
             h.tvSubtitle.setText(item.subtitle);
             h.ivIcon.setImageResource(item.iconRes);
@@ -453,6 +493,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         static final class VH extends RecyclerView.ViewHolder {
+            final View container;
             final FrameLayout iconCircle;
             final ImageView ivIcon;
             final TextView tvName;
@@ -460,6 +501,7 @@ public class MainActivity extends AppCompatActivity {
 
             VH(@NonNull View v) {
                 super(v);
+                container = v.findViewById(R.id.groupContainer);
                 iconCircle = v.findViewById(R.id.iconCircle);
                 ivIcon = v.findViewById(R.id.ivGameIcon);
                 tvName = v.findViewById(R.id.tvGameName);

@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "1.0.6",
-  "title": "Update available",
-  "message": "Fixed APK signing key so future in-app updates install cleanly without conflicts",
+  "versionCode": 8,
+  "versionName": "1.1.0",
+  "title": "New Graphite & Emerald UI",
+  "message": "Full M3 Expressive redesign: Graphite & Emerald theme, Auto/Light/Dark switcher, dual-state icons, grouped cards, saved wallet & language, fixed SG contrast & Recharge layout",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }

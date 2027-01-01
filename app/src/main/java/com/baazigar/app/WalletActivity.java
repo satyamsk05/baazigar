@@ -110,9 +110,9 @@ public class WalletActivity extends AppCompatActivity {
     }
 
     private void refreshUi() {
-        binding.tvAvailableBalance.setText("₹" + DemoDataStore.getBalance());
-        binding.tvCommission.setText("₹" + DemoDataStore.getCommission());
-        binding.tvBonus.setText("₹" + DemoDataStore.getBonus());
+        binding.tvAvailableBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
+        binding.tvCommission.setText(DemoDataStore.formatRupees(DemoDataStore.getCommission()));
+        binding.tvBonus.setText(DemoDataStore.formatRupees(DemoDataStore.getBonus()));
         rebuildVisibleTransactions();
     }
 
@@ -148,17 +148,19 @@ public class WalletActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             DemoDataStore.WalletTxn txn = items.get(position);
+            h.container.setBackgroundResource(DemoDataStore.groupedBackgroundRes(position, items.size()));
             h.tvTitle.setText(txn.title);
             h.tvId.setText(txn.txnId);
             h.tvTime.setText(txn.timestamp);
+            String formatted = DemoDataStore.formatRupees(txn.amount);
             if (txn.isCredit) {
-                h.tvAmount.setText("+ ₹" + txn.amount);
+                h.tvAmount.setText("+ " + formatted);
                 h.tvAmount.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.credit_green));
                 h.iconCircle.setBackgroundTintList(ColorStateList.valueOf(
-                        ContextCompat.getColor(h.itemView.getContext(), R.color.md_theme_tertiary_container)));
+                        ContextCompat.getColor(h.itemView.getContext(), R.color.md_theme_primary_container)));
                 h.ivIcon.setImageResource(R.drawable.ic_arrow_down);
             } else {
-                h.tvAmount.setText("- ₹" + txn.amount);
+                h.tvAmount.setText("- " + formatted);
                 h.tvAmount.setTextColor(ContextCompat.getColor(h.itemView.getContext(), R.color.tone_red_fg));
                 h.iconCircle.setBackgroundTintList(ColorStateList.valueOf(
                         ContextCompat.getColor(h.itemView.getContext(), R.color.tone_red_bg)));
@@ -172,6 +174,7 @@ public class WalletActivity extends AppCompatActivity {
         }
 
         static final class VH extends RecyclerView.ViewHolder {
+            final View container;
             final FrameLayout iconCircle;
             final ImageView ivIcon;
             final TextView tvTitle;
@@ -181,6 +184,7 @@ public class WalletActivity extends AppCompatActivity {
 
             VH(@NonNull View v) {
                 super(v);
+                container = v.findViewById(R.id.groupContainer);
                 iconCircle = v.findViewById(R.id.iconCircle);
                 ivIcon = v.findViewById(R.id.ivTxnIcon);
                 tvTitle = v.findViewById(R.id.tvTxnTitle);

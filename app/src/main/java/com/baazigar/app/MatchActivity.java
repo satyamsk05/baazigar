@@ -120,9 +120,11 @@ public class MatchActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.nav_home) {
                 finish();
+                overridePendingTransition(0, 0);
                 return false;
             } else if (id == R.id.nav_chart) {
                 startActivity(new Intent(this, ChartActivity.class));
+                overridePendingTransition(0, 0);
                 finish();
                 return false;
             } else if (id == R.id.nav_chat) {
@@ -139,7 +141,7 @@ public class MatchActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        binding.tvTopBalance.setText("₹" + DemoDataStore.getBalance());
+        binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
         binding.bottomNav.setSelectedItemId(R.id.nav_match);
     }
 }

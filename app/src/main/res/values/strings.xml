@@ -39,7 +39,15 @@
     <string name="change_language">Language</string>
     <string name="lang_en">English</string>
     <string name="lang_hi">हिन्दी</string>
+    <string name="theme_label">Appearance</string>
+    <string name="theme_system">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
     <string name="logout_label">Logout</string>
+
+    <!-- Withdraw Sections -->
+    <string name="section_personal_details">Personal details</string>
+    <string name="section_bank_details">Bank details</string>
 
     <!-- Wallet -->
     <string name="available_balance">Available Balance</string>

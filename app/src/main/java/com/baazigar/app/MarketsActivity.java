@@ -69,7 +69,7 @@ public class MarketsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        binding.tvTopBalance.setText("₹" + DemoDataStore.getBalance());
+        binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
     }
 
     interface OnMarketClick {
@@ -96,7 +96,9 @@ public class MarketsActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull VH h, int position) {
             DemoDataStore.MarketItem item = items.get(position);
             int color = ContextCompat.getColor(h.itemView.getContext(), item.colorRes);
+            int textColor = ContextCompat.getColor(h.itemView.getContext(), item.textColorRes);
             h.tvCircle.setText(item.initials);
+            h.tvCircle.setTextColor(textColor);
             h.tvCircle.setBackgroundTintList(ColorStateList.valueOf(color));
             h.tvName.setText(item.name);
             h.itemView.setOnClickListener(v -> listener.onClick(item));
@@ -139,7 +141,9 @@ public class MarketsActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull VH h, int position) {
             DemoDataStore.MarketItem item = items.get(position);
             int color = ContextCompat.getColor(h.itemView.getContext(), item.colorRes);
+            int textColor = ContextCompat.getColor(h.itemView.getContext(), item.textColorRes);
             h.tvAvatar.setText(item.initials);
+            h.tvAvatar.setTextColor(textColor);
             h.tvAvatar.setBackgroundTintList(ColorStateList.valueOf(color));
             h.tvName.setText(item.name);
             h.tvStatus.setText(item.status);
