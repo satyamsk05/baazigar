@@ -1,8 +1,8 @@
 {
-  "versionCode": 12,
-  "versionName": "1.5.0",
-  "title": "Soft UI Everywhere + Smooth Dock",
-  "message": "Soft borderless bento feel applied across all tabs & screens, plus single gliding bottom nav dock with zero jitter on tap & swipe",
+  "versionCode": 13,
+  "versionName": "1.6.0",
+  "title": "Demo Overhaul + Game Feel",
+  "message": "Fixed closing timers, saved entries in My Match, ViewModel state, bottom sheets with Undo, MaterialDatePicker, 3-tab labeled dock, WCAG contrast, Hindi strings, original mascot & 3D Play demo button",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }
