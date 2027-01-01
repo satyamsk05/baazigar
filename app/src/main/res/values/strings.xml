@@ -6,6 +6,14 @@
     <string name="demo_coins_subtitle">Play money only</string>
     <string name="add_cash_short">+ Add demo</string>
     <string name="open_now_label">Open now</string>
+    <string name="play_demo_btn">Play demo</string>
+    <string name="demo_coins_label">Demo Coins</string>
+    <string name="last_demo_result_label">Last demo result</string>
+    <string name="my_recent_entries">My recent entries</string>
+    <string name="no_entries_yet">No saved demo entries yet</string>
+    <string name="all_markets_closed">ALL CLOSED • DEMO</string>
+    <string name="open_pill">Open</string>
+    <string name="tap_to_reveal">Tap to flip</string>
     <string name="user_name">Demo Player</string>
     <string name="user_id_label">DEMO • LOCAL</string>
     <string name="disclaimer_body">This app is a DEMO-ONLY UI prototype using play money. No real money, betting, UPI, or bank transfers occur. All data stays on this device.</string>

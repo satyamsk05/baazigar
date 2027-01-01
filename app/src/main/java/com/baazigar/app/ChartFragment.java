@@ -258,6 +258,11 @@ public class ChartFragment extends Fragment {
 
             AnimUtils.attachPressScale(h.itemView);
             h.itemView.setOnClickListener(v -> {
+                AnimUtils.lightHaptic(v);
+                if (h.tvResultNumber.getVisibility() == View.VISIBLE) {
+                    String num = DemoDataStore.getDemoResultForDate(item.name, activeDate);
+                    AnimUtils.flipReveal(h.tvResultNumber, () -> h.tvResultNumber.setText(num));
+                }
                 String msg = item.name + " • " + tvSelectedDate.getText();
                 if (getActivity() instanceof MainActivity) {
                     ((MainActivity) getActivity()).showAnchoredSnackbar(msg);

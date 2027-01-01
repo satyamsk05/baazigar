@@ -147,6 +147,7 @@ public final class DemoDataStore {
     private static boolean isHindi = false;
     private static int themeMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
     private static String pendingBannerMessage = null;
+    private static boolean pendingMascotCheer = false;
     private static final List<WalletTxn> transactions = new ArrayList<>();
     private static final List<DemoEntry> savedEntries = new ArrayList<>();
     private static final List<GameItem> recentGames = new ArrayList<>();
@@ -328,6 +329,64 @@ public final class DemoDataStore {
         String msg = pendingBannerMessage;
         pendingBannerMessage = null;
         return msg;
+    }
+
+    public static void triggerMascotCheer() {
+        pendingMascotCheer = true;
+    }
+
+    public static boolean consumeMascotCheer() {
+        boolean v = pendingMascotCheer;
+        pendingMascotCheer = false;
+        return v;
+    }
+
+    @Nullable
+    public static MarketItem getNextOpenMarket() {
+        MarketItem soonest = null;
+        long soonestSecs = Long.MAX_VALUE;
+        for (MarketItem m : getMarkets()) {
+            long secs = getSecondsUntilClose(m);
+            if (secs > 0L && secs < soonestSecs) {
+                soonestSecs = secs;
+                soonest = m;
+            }
+        }
+        return soonest;
+    }
+
+    public static final class LastDemoResult {
+        public final String marketName;
+        public final String number;
+        public final String dateIso;
+
+        public LastDemoResult(String marketName, String number, String dateIso) {
+            this.marketName = marketName;
+            this.number = number;
+            this.dateIso = dateIso;
+        }
+    }
+
+    @NonNull
+    public static LastDemoResult getLastDemoResult() {
+        // Pick the most recently closed market today; otherwise yesterday's latest market
+        List<MarketItem> markets = getMarkets();
+        MarketItem closedToday = null;
+        for (int i = markets.size() - 1; i >= 0; i--) {
+            if (isMarketClosed(markets.get(i))) {
+                closedToday = markets.get(i);
+                break;
+            }
+        }
+        Calendar targetCal = Calendar.getInstance();
+        MarketItem chosen = closedToday;
+        if (chosen == null) {
+            targetCal.add(Calendar.DAY_OF_YEAR, -1);
+            chosen = markets.get(markets.size() - 1);
+        }
+        String dateIso = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(targetCal.getTime());
+        String number = getDemoResultForDate(chosen.name, targetCal);
+        return new LastDemoResult(chosen.name, number, dateIso);
     }
 
     public static String formatRupees(int amount) {

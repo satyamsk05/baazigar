@@ -6,6 +6,14 @@
     <string name="demo_coins_subtitle">केवल प्ले मनी</string>
     <string name="add_cash_short">+ डेमो जोड़ें</string>
     <string name="open_now_label">अभी खुला</string>
+    <string name="play_demo_btn">डेमो खेलें</string>
+    <string name="demo_coins_label">डेमो कॉइन्स</string>
+    <string name="last_demo_result_label">पिछला डेमो रिज़ल्ट</string>
+    <string name="my_recent_entries">मेरी हालिया एंट्री</string>
+    <string name="no_entries_yet">अभी कोई सेव की गई एंट्री नहीं</string>
+    <string name="all_markets_closed">सभी बंद • डेमो</string>
+    <string name="open_pill">खुला</string>
+    <string name="tap_to_reveal">फ़्लिप करें</string>
     <string name="user_name">डेमो प्लेयर</string>
     <string name="user_id_label">डेमो • लोकल</string>
     <string name="disclaimer_body">यह ऐप केवल प्ले मनी के साथ एक डेमो UI प्रोटोटाइप है। इसमें कोई असली पैसा, UPI या बैंक ट्रांसफर नहीं होता। सभी डेटा इसी डिवाइस पर रहता है।</string>

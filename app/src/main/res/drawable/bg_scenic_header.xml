@@ -1,82 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="400dp"
-    android:height="320dp"
-    android:viewportWidth="400"
-    android:viewportHeight="320">
+    android:width="390dp"
+    android:height="200dp"
+    android:viewportWidth="390"
+    android:viewportHeight="200">
 
-    <!-- Sky Gradient -->
-    <path android:pathData="M0,0H400V320H0Z">
+    <!-- Original Playful Sky Gradient -->
+    <path android:pathData="M0,0H390V200H0Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endX="200"
-                android:endY="240"
-                android:startX="200"
+                android:endX="195"
+                android:endY="185"
+                android:startX="195"
                 android:startY="0"
                 android:type="linear">
-                <item android:color="@color/scenic_sky_top" android:offset="0" />
-                <item android:color="@color/scenic_sky_mid" android:offset="1" />
+                <item android:color="#2E86DE" android:offset="0" />
+                <item android:color="#6EC6FF" android:offset="0.58" />
+                <item android:color="#B8F0E8" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Soft Fluffy Clouds -->
+    <!-- Warm Morning Sun + Soft Halo -->
     <path
-        android:fillAlpha="0.88"
-        android:fillColor="@color/scenic_cloud"
-        android:pathData="M34,88a22,22 0 1,1 38,-14a16,16 0 1,1 26,14Z" />
+        android:fillAlpha="0.24"
+        android:fillColor="#FFF2A6"
+        android:pathData="M312,48m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0" />
     <path
-        android:fillAlpha="0.82"
-        android:fillColor="@color/scenic_cloud"
-        android:pathData="M286,74a19,19 0 1,1 36,-10a15,15 0 1,1 24,10Z" />
+        android:fillColor="#FFE169"
+        android:pathData="M312,48m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" />
 
-    <!-- Soft Green Tree (Left) -->
+    <!-- Soft Clouds -->
     <path
-        android:fillColor="#8C624A"
-        android:pathData="M62,190H76V245H62Z" />
-    <path
-        android:fillColor="@color/scenic_tree_green"
-        android:pathData="M69,112a46,46 0 1,0 0,92a46,46 0 1,0 0,-92z" />
-    <path
-        android:fillAlpha="0.45"
+        android:fillAlpha="0.72"
         android:fillColor="#FFFFFF"
-        android:pathData="M56,130a24,24 0 1,0 0,48a24,24 0 1,0 0,-48z" />
-
-    <!-- Soft Sakura / Blush Tree (Right) -->
+        android:pathData="M48,58a14,14 0,0 1,24 -10a18,18 0,0 1,32 4a12,12 0,0 1,8 22H48a10,10 0,0 1,0 -16Z" />
     <path
-        android:fillColor="#8C624A"
-        android:pathData="M324,192H338V245H324Z" />
-    <path
-        android:fillColor="@color/scenic_sakura"
-        android:pathData="M331,116a44,44 0 1,0 0,88a44,44 0 1,0 0,-88z" />
-    <path
-        android:fillAlpha="0.4"
+        android:fillAlpha="0.55"
         android:fillColor="#FFFFFF"
-        android:pathData="M344,132a20,20 0 1,0 0,40a20,20 0 1,0 0,-40z" />
+        android:pathData="M210,44a10,10 0,0 1,18 -6a13,13 0,0 1,22 6a9,9 0,0 1,4 14H212a8,8 0,0 1,-2 -14Z" />
 
-    <!-- Distant Rolling Meadow Hill -->
-    <path
-        android:fillColor="@color/scenic_hill_back"
-        android:pathData="M0,218Q105,168 215,204Q315,166 400,206V320H0Z" />
-
-    <!-- Soft Foreground Bushes -->
+    <!-- Subtle Floating Game Sparkles -->
     <path
         android:fillAlpha="0.85"
-        android:fillColor="@color/scenic_tree_green"
-        android:pathData="M18,224a24,24 0 1,1 38,-6a18,18 0 1,1 30,6Z" />
-    <path
-        android:fillAlpha="0.85"
-        android:fillColor="@color/scenic_tree_green"
-        android:pathData="M312,226a22,22 0 1,1 38,-8a18,18 0 1,1 28,8Z" />
-
-    <!-- Foreground Sunlit Meadow Hill -->
-    <path
-        android:fillColor="@color/scenic_hill_front"
-        android:pathData="M0,234Q200,194 400,234V320H0Z" />
-
-    <!-- Tiny Meadow Sparkles / Blossoms -->
-    <path
-        android:fillAlpha="0.7"
         android:fillColor="#FFF5B8"
-        android:pathData="M116,248a4,4 0 1,0 0,8a4,4 0 1,0 0,-8zM284,244a3.5,3.5 0 1,0 0,7a3.5,3.5 0 1,0 0,-7zM146,262a2.5,2.5 0 1,0 0,5a2.5,2.5 0 1,0 0,-5zM258,260a3,3 0 1,0 0,6a3,3 0 1,0 0,-6z" />
+        android:pathData="M148,42l3,7l7,3l-7,3l-3,7l-3,-7l-7,-3l7,-3Z" />
+    <path
+        android:fillAlpha="0.75"
+        android:fillColor="#FFFFFF"
+        android:pathData="M352,86l2,5l5,2l-5,2l-2,5l-2,-5l-5,-2l5,-2Z" />
+
+    <!-- Far Teal Mountain Ridge -->
+    <path
+        android:fillColor="#48B2A5"
+        android:pathData="M0,148 Q75,92 155,134 T310,116 Q358,108 390,128 V200 H0 Z" />
+
+    <!-- Mid Mint Hill -->
+    <path
+        android:fillColor="#5DD39E"
+        android:pathData="M0,162 Q105,112 215,150 T390,136 V200 H0 Z" />
+
+    <!-- Front Game Meadow Stage -->
+    <path
+        android:fillColor="#8FE388"
+        android:pathData="M0,166 Q195,142 390,166 V200 H0 Z" />
+
+    <!-- Playful Little Pennant Flag Poles -->
+    <path
+        android:fillColor="#3A5F5A"
+        android:pathData="M42,118h2.5v40h-2.5z" />
+    <path
+        android:fillColor="#FF7A3D"
+        android:pathData="M44.5,119l16,6l-16,6z" />
+    <path
+        android:fillColor="#3A5F5A"
+        android:pathData="M342,122h2.5v36h-2.5z" />
+    <path
+        android:fillColor="#FFD154"
+        android:pathData="M344.5,123l14,5.5l-14,5.5z" />
 </vector>

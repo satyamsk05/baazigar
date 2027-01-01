@@ -266,6 +266,7 @@ public class MarketPlayActivity extends AppCompatActivity {
                 return;
             }
             if (DemoDataStore.recordDemoEntries(marketName, entries, totalToSave)) {
+                DemoDataStore.triggerMascotCheer();
                 binding.tvTopBalance.setText(DemoDataStore.formatRupees(DemoDataStore.getBalance()));
                 viewModel.clearAll();
                 Snackbar.make(
@@ -445,6 +446,7 @@ public class MarketPlayActivity extends AppCompatActivity {
     private static final class JodiAdapter extends RecyclerView.Adapter<JodiAdapter.VH> {
         private final MarketPlayActivity host;
         private final MarketPlayViewModel vm;
+        private String lastAnimatedKey = null;
 
         JodiAdapter(MarketPlayActivity host, MarketPlayViewModel vm) {
             this.host = host;
@@ -472,8 +474,11 @@ public class MarketPlayActivity extends AppCompatActivity {
                 h.card.setStrokeWidth(0);
                 h.tvNum.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_primary_container));
                 h.tvAmt.setVisibility(View.VISIBLE);
-                h.tvAmt.setTextColor(ContextCompat.getColor(host, R.color.accent_sky));
                 h.tvAmt.setText("₹" + amt);
+                if (key.equals(lastAnimatedKey)) {
+                    lastAnimatedKey = null;
+                    AnimUtils.dropChip(h.tvAmt);
+                }
             } else {
                 h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.md_theme_surface_card));
                 h.card.setStrokeWidth(0);
@@ -482,7 +487,15 @@ public class MarketPlayActivity extends AppCompatActivity {
             }
 
             AnimUtils.attachPressScale(h.card);
-            h.card.setOnClickListener(v -> host.showAmountDialog("Jodi " + key, amt, newAmt -> vm.putJodiAmount(key, newAmt)));
+            h.card.setOnClickListener(v -> {
+                AnimUtils.lightHaptic(v);
+                host.showAmountDialog("Jodi " + key, amt, newAmt -> {
+                    if (newAmt > 0) {
+                        lastAnimatedKey = key;
+                    }
+                    vm.putJodiAmount(key, newAmt);
+                });
+            });
         }
 
         @Override
@@ -684,6 +697,7 @@ public class MarketPlayActivity extends AppCompatActivity {
     private static final class HaroofAdapter extends RecyclerView.Adapter<HaroofAdapter.VH> {
         private final MarketPlayActivity host;
         private final MarketPlayViewModel vm;
+        private String lastAnimatedKey = null;
         private final String prefix;
 
         HaroofAdapter(MarketPlayActivity host, MarketPlayViewModel vm, String prefix) {

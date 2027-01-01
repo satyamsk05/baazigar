@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+
+    <!-- Ground shadow -->
+    <path
+        android:fillAlpha="0.18"
+        android:fillColor="#0E2A1E"
+        android:pathData="M56,102m-26,0a26,5 0,1 0,52 0a26,5 0,1 0,-52 0" />
+
+    <!-- Calm Resting Host (NEVER sad, just peaceful & relaxed) -->
+    <path
+        android:fillColor="#4E6B99"
+        android:pathData="M34,74 Q56,88 78,74 L74,92 Q56,98 38,92 Z" />
+    <path
+        android:fillColor="#3B5BDB"
+        android:pathData="M30,80 C30,62 42,56 56,56 C70,56 82,62 82,80 C82,92 70,98 56,98 C42,98 30,92 30,80 Z" />
+    <path
+        android:fillColor="#FFD43B"
+        android:pathData="M56,70l2.8,5.8l6.4,0.9l-4.6,4.5l1.1,6.3l-5.7,-3l-5.7,3l1.1,-6.3l-4.6,-4.5l6.4,-0.9Z" />
+
+    <!-- Both arms tucked calmly -->
+    <path
+        android:fillColor="#3B5BDB"
+        android:pathData="M31,72 Q22,76 24,86 Q27,90 34,84 Z" />
+    <path
+        android:fillColor="#3B5BDB"
+        android:pathData="M81,72 Q90,76 88,86 Q85,90 78,84 Z" />
+
+    <!-- Head -->
+    <path
+        android:fillColor="#FFF8E7"
+        android:pathData="M56,42m-23,0a23,20 0,1 1,46 0a23,20 0,1 1,-46 0" />
+    <path
+        android:fillColor="#FFD43B"
+        android:pathData="M41,25 L45,14 L52,22 L56,11 L60,22 L67,14 L71,25 Q56,29 41,25 Z" />
+    <path
+        android:fillColor="#748FFC"
+        android:pathData="M56,15m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0" />
+
+    <!-- Calm closed-relaxed smile eyes -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M44,41 Q48,44 52,41"
+        android:strokeColor="#18191C"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M60,41 Q64,44 68,41"
+        android:strokeColor="#18191C"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+
+    <!-- Gentle serene smile -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M52,49 Q56,52 60,49"
+        android:strokeColor="#18191C"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.3" />
+</vector>
