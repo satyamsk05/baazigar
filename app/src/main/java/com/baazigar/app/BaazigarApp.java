@@ -9,6 +9,7 @@ public class BaazigarApp extends Application {
     public void onCreate() {
         super.onCreate();
         DemoDataStore.init(this);
-        AppCompatDelegate.setDefaultNightMode(DemoDataStore.getThemeMode());
+        // Single cohesive warm cream editorial palette (no white/dark toggle)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
     }
 }

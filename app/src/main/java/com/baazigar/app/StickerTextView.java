@@ -15,7 +15,7 @@ import androidx.appcompat.widget.AppCompatTextView;
  */
 public class StickerTextView extends AppCompatTextView {
 
-    private int outlineColor = Color.parseColor("#182032");
+    private int outlineColor = Color.parseColor("#1E1E1E");
     private float outlineWidthPx = 8f;
 
     public StickerTextView(@NonNull Context context) {

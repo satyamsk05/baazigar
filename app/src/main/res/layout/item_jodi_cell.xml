@@ -9,9 +9,10 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/md_theme_surface_card"
-    app:cardCornerRadius="18dp"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="@color/md_theme_outline_variant"
+    app:strokeWidth="1dp">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -41,7 +42,7 @@
             android:gravity="center"
             android:paddingStart="6dp"
             android:paddingEnd="6dp"
-            android:textColor="@android:color/white"
+            android:textColor="#F6EFE4"
             android:textSize="10sp"
             android:visibility="gone" />
     </FrameLayout>

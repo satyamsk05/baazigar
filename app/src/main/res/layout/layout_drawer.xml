@@ -507,12 +507,13 @@
                         app:elevation="0dp" />
             </LinearLayout>
 
-            <!-- Appearance / Theme Switcher -->
+            <!-- Appearance / Theme Switcher (hidden: single warm cream editorial palette) -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_marginTop="18dp"
+                android:visibility="gone"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="@string/theme_label"
@@ -526,7 +527,8 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_pill_white"
                 android:orientation="horizontal"
-                android:padding="3dp">
+                android:padding="3dp"
+                android:visibility="gone">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnThemeSystem"

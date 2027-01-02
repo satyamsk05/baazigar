@@ -5,72 +5,64 @@
     android:viewportWidth="112"
     android:viewportHeight="112">
 
-    <!-- Celebration Sparkles -->
     <path
-        android:fillColor="#FFD43B"
+        android:fillColor="#E2A93B"
         android:pathData="M18,24l3,6l6,3l-6,3l-3,6l-3,-6l-6,-3l6,-3Z" />
     <path
-        android:fillColor="#FFD43B"
+        android:fillColor="#F6EFE4"
         android:pathData="M94,20l3,6l6,3l-6,3l-3,6l-3,-6l-6,-3l6,-3Z" />
     <path
-        android:fillColor="#FF7A3D"
+        android:fillColor="#D96234"
         android:pathData="M24,52m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
     <path
-        android:fillColor="#52D689"
+        android:fillColor="#40628D"
         android:pathData="M90,48m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
 
-    <!-- Ground shadow (smaller because jumping!) -->
     <path
-        android:fillAlpha="0.14"
-        android:fillColor="#0E2A1E"
+        android:fillAlpha="0.18"
+        android:fillColor="#1E1E1E"
         android:pathData="M56,104m-20,0a20,4 0,1 0,40 0a20,4 0,1 0,-40 0" />
 
-    <!-- Body shifted slightly up for joyful cheer -->
     <path
-        android:fillColor="#FF7A3D"
+        android:fillColor="#D96234"
         android:pathData="M34,68 Q56,82 78,68 L74,86 Q56,92 38,86 Z" />
     <path
-        android:fillColor="#3B5BDB"
+        android:fillColor="#333F2F"
         android:pathData="M30,74 C30,56 42,50 56,50 C70,50 82,56 82,74 C82,86 70,92 56,92 C42,92 30,86 30,74 Z" />
     <path
-        android:fillColor="#FFD43B"
+        android:fillColor="#E2A93B"
         android:pathData="M56,64l2.8,5.8l6.4,0.9l-4.6,4.5l1.1,6.3l-5.7,-3l-5.7,3l1.1,-6.3l-4.6,-4.5l6.4,-0.9Z" />
 
-    <!-- Both arms raised cheering! -->
     <path
-        android:fillColor="#3B5BDB"
+        android:fillColor="#333F2F"
         android:pathData="M31,64 Q16,52 19,40 Q23,37 29,48 Z" />
     <path
-        android:fillColor="#3B5BDB"
+        android:fillColor="#333F2F"
         android:pathData="M81,64 Q96,52 93,40 Q89,37 83,48 Z" />
 
-    <!-- Head -->
     <path
-        android:fillColor="#FFF8E7"
+        android:fillColor="#F6EFE4"
         android:pathData="M56,37m-23,0a23,20 0,1 1,46 0a23,20 0,1 1,-46 0" />
     <path
-        android:fillColor="#FFD43B"
+        android:fillColor="#E2A93B"
         android:pathData="M41,20 L45,9 L52,17 L56,6 L60,17 L67,9 L71,20 Q56,24 41,20 Z" />
     <path
-        android:fillColor="#FF7A3D"
+        android:fillColor="#D96234"
         android:pathData="M56,10m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0" />
 
-    <!-- Happy Crescent Eyes -->
     <path
         android:fillColor="#00000000"
         android:pathData="M44,36 Q48,30 52,36"
-        android:strokeColor="#18191C"
+        android:strokeColor="#1E1E1E"
         android:strokeLineCap="round"
         android:strokeWidth="2.8" />
     <path
         android:fillColor="#00000000"
         android:pathData="M60,36 Q64,30 68,36"
-        android:strokeColor="#18191C"
+        android:strokeColor="#1E1E1E"
         android:strokeLineCap="round"
         android:strokeWidth="2.8" />
-
-    <!-- Big Happy Smile -->
     <path
-        android:fillColor="#FF6B6B"
+        android:fillColor="#D96234"
         android:pathData="M49,42 Q56,52 63,42 Z" />
 </vector>

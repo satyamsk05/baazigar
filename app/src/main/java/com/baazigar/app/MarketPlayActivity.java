@@ -470,9 +470,10 @@ public class MarketPlayActivity extends AppCompatActivity {
 
             h.tvNum.setText(key);
             if (selected) {
-                h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.accent_sky_soft));
-                h.card.setStrokeWidth(0);
-                h.tvNum.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_primary_container));
+                h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.md_theme_secondary_container));
+                h.card.setStrokeColor(ContextCompat.getColor(host, R.color.md_theme_secondary));
+                h.card.setStrokeWidth((int) (1.2f * host.getResources().getDisplayMetrics().density));
+                h.tvNum.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_secondary_container));
                 h.tvAmt.setVisibility(View.VISIBLE);
                 h.tvAmt.setText("₹" + amt);
                 if (key.equals(lastAnimatedKey)) {
@@ -480,8 +481,9 @@ public class MarketPlayActivity extends AppCompatActivity {
                     AnimUtils.dropChip(h.tvAmt);
                 }
             } else {
-                h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.md_theme_surface_card));
-                h.card.setStrokeWidth(0);
+                h.card.setCardBackgroundColor(ContextCompat.getColor(host, R.color.md_theme_surface_container));
+                h.card.setStrokeColor(ContextCompat.getColor(host, R.color.md_theme_outline_variant));
+                h.card.setStrokeWidth((int) (1f * host.getResources().getDisplayMetrics().density));
                 h.tvNum.setTextColor(ContextCompat.getColor(host, R.color.md_theme_on_surface));
                 h.tvAmt.setVisibility(View.GONE);
             }

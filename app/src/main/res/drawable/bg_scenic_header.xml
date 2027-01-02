@@ -1,82 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="390dp"
     android:height="200dp"
     android:viewportWidth="390"
     android:viewportHeight="200">
 
-    <!-- Original Playful Sky Gradient -->
-    <path android:pathData="M0,0H390V200H0Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="195"
-                android:endY="185"
-                android:startX="195"
-                android:startY="0"
-                android:type="linear">
-                <item android:color="#2E86DE" android:offset="0" />
-                <item android:color="#6EC6FF" android:offset="0.58" />
-                <item android:color="#B8F0E8" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
+    <!-- Warm Retro Plum Sky -->
+    <path
+        android:fillColor="#796194"
+        android:pathData="M0,0H390V200H0Z" />
 
-    <!-- Warm Morning Sun + Soft Halo -->
+    <!-- Soft Upper Dusk Band -->
     <path
-        android:fillAlpha="0.24"
-        android:fillColor="#FFF2A6"
-        android:pathData="M312,48m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0" />
-    <path
-        android:fillColor="#FFE169"
-        android:pathData="M312,48m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" />
+        android:fillAlpha="0.35"
+        android:fillColor="#634C7C"
+        android:pathData="M0,0H390V68Q195,92 0,68Z" />
 
-    <!-- Soft Clouds -->
+    <!-- Warm Cream Retro Moon -->
     <path
-        android:fillAlpha="0.72"
-        android:fillColor="#FFFFFF"
-        android:pathData="M48,58a14,14 0,0 1,24 -10a18,18 0,0 1,32 4a12,12 0,0 1,8 22H48a10,10 0,0 1,0 -16Z" />
-    <path
-        android:fillAlpha="0.55"
-        android:fillColor="#FFFFFF"
-        android:pathData="M210,44a10,10 0,0 1,18 -6a13,13 0,0 1,22 6a9,9 0,0 1,4 14H212a8,8 0,0 1,-2 -14Z" />
+        android:fillColor="#F6EFE4"
+        android:pathData="M242,58m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0" />
 
-    <!-- Subtle Floating Game Sparkles -->
+    <!-- Subtle Editorial Star Sparkles (matching moodboard brand marks) -->
+    <path
+        android:fillColor="#D96234"
+        android:pathData="M56,56l2.5,5.5l5.5,2.5l-5.5,2.5l-2.5,5.5l-2.5,-5.5l-5.5,-2.5l5.5,-2.5Z" />
     <path
         android:fillAlpha="0.85"
-        android:fillColor="#FFF5B8"
-        android:pathData="M148,42l3,7l7,3l-7,3l-3,7l-3,-7l-7,-3l7,-3Z" />
+        android:fillColor="#F6EFE4"
+        android:pathData="M150,42l2,4.5l4.5,2l-4.5,2l-2,4.5l-2,-4.5l-4.5,-2l4.5,-2Z" />
     <path
-        android:fillAlpha="0.75"
-        android:fillColor="#FFFFFF"
-        android:pathData="M352,86l2,5l5,2l-5,2l-2,5l-2,-5l-5,-2l5,-2Z" />
+        android:fillAlpha="0.9"
+        android:fillColor="#E2A93B"
+        android:pathData="M342,46l2.5,5.5l5.5,2.5l-5.5,2.5l-2.5,5.5l-2.5,-5.5l-5.5,-2.5l5.5,-2.5Z" />
 
-    <!-- Far Teal Mountain Ridge -->
+    <!-- Mid-Back Slate Blue Wave Hill -->
     <path
-        android:fillColor="#48B2A5"
-        android:pathData="M0,148 Q75,92 155,134 T310,116 Q358,108 390,128 V200 H0 Z" />
+        android:fillColor="#40628D"
+        android:pathData="M0,122 Q95,88 190,124 T390,104 V200 H0 Z" />
 
-    <!-- Mid Mint Hill -->
+    <!-- Bold Burnt Terracotta Dune -->
     <path
-        android:fillColor="#5DD39E"
-        android:pathData="M0,162 Q105,112 215,150 T390,136 V200 H0 Z" />
+        android:fillColor="#D96234"
+        android:pathData="M0,142 Q125,86 245,148 T390,142 V200 H0 Z" />
 
-    <!-- Front Game Meadow Stage -->
+    <!-- Deep Forest Green Foreground Ridge -->
     <path
-        android:fillColor="#8FE388"
-        android:pathData="M0,166 Q195,142 390,166 V200 H0 Z" />
+        android:fillColor="#333F2F"
+        android:pathData="M165,164 Q265,108 390,140 V200 H140 Z" />
 
-    <!-- Playful Little Pennant Flag Poles -->
+    <!-- Subtle Warm Cream Horizon Ribbon -->
     <path
-        android:fillColor="#3A5F5A"
-        android:pathData="M42,118h2.5v40h-2.5z" />
-    <path
-        android:fillColor="#FF7A3D"
-        android:pathData="M44.5,119l16,6l-16,6z" />
-    <path
-        android:fillColor="#3A5F5A"
-        android:pathData="M342,122h2.5v36h-2.5z" />
-    <path
-        android:fillColor="#FFD154"
-        android:pathData="M344.5,123l14,5.5l-14,5.5z" />
+        android:fillAlpha="0.22"
+        android:fillColor="#F6EFE4"
+        android:pathData="M0,168 Q195,146 390,170 V200 H0 Z" />
 </vector>

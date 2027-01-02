@@ -51,11 +51,10 @@ public class MainActivity extends AppCompatActivity {
         float d = getResources().getDisplayMetrics().density;
         slotWidthPx = TAB_SLOT_DP * d;
 
-        isNightMode = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        isNightMode = false;
         insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        insetsController.setAppearanceLightStatusBars(false); // scenic sky header on Home
-        insetsController.setAppearanceLightNavigationBars(!isNightMode);
+        insetsController.setAppearanceLightStatusBars(false); // plum scenic header on Home
+        insetsController.setAppearanceLightNavigationBars(true); // warm cream nav bar
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.mainContent, (view, windowInsets) -> {
             Insets sys = windowInsets.getInsets(
@@ -235,9 +234,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void selectTheme(int mode) {
-        if (DemoDataStore.getThemeMode() == mode) return;
-        binding.drawerLayout.closeDrawer(GravityCompat.START);
-        DemoDataStore.setThemeMode(mode);
+        // Locked to single warm cream editorial palette
     }
 
     private void renderThemeSwitcher() {

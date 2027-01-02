@@ -1,8 +1,8 @@
 {
-  "versionCode": 13,
-  "versionName": "1.6.0",
-  "title": "Demo Overhaul + Game Feel",
-  "message": "Fixed closing timers, saved entries in My Match, ViewModel state, bottom sheets with Undo, MaterialDatePicker, 3-tab labeled dock, WCAG contrast, Hindi strings, original mascot & 3D Play demo button",
+  "versionCode": 14,
+  "versionName": "1.7.0",
+  "title": "Warm Retro Editorial Palette",
+  "message": "New cohesive warm cream (#F6EFE4), terracotta (#D96234), forest (#333F2F), plum (#796194) & slate blue (#40628D) theme across every screen with zero stock Android feel",
   "apkUrl": "https://github.com/satyamsk05/baazigar/releases/latest/download/app-debug.apk",
   "forceUpdate": false
 }

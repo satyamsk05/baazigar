@@ -53,7 +53,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@string/app_name"
                         android:src="@drawable/ic_menu"
-                        app:tint="#141517" />
+                        app:tint="#1E1E1E" />
                 </FrameLayout>
 
                 <View
@@ -83,7 +83,7 @@
                         android:layout_marginStart="7dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/app_name"
-                        android:textColor="#141517"
+                        android:textColor="#1E1E1E"
                         android:textSize="14sp" />
                 </LinearLayout>
 
@@ -107,7 +107,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@string/nav_share"
                         android:src="@drawable/ic_share"
-                        app:tint="#141517" />
+                        app:tint="#1E1E1E" />
                 </FrameLayout>
             </LinearLayout>
 
@@ -140,7 +140,7 @@
                     android:maxLines="1"
                     android:text="DUBAI MARKET"
                     android:textAllCaps="true"
-                    android:textColor="@android:color/white"
+                    android:textColor="#F6EFE4"
                     android:textSize="22sp" />
 
                 <com.baazigar.app.StickerTextView
@@ -151,7 +151,7 @@
                     android:fontFamily="sans-serif-black"
                     android:fontFeatureSettings="tnum"
                     android:text="00m 00s"
-                    android:textColor="#FFE066"
+                    android:textColor="#F2CE7E"
                     android:textSize="15sp" />
             </LinearLayout>
         </FrameLayout>
@@ -205,7 +205,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_bolt"
-                        app:tint="@android:color/white" />
+                        app:tint="#F6EFE4" />
 
                     <TextView
                         android:id="@+id/tvPlayDemoLabel"
@@ -215,7 +215,7 @@
                         android:fontFamily="sans-serif-black"
                         android:letterSpacing="0.02"
                         android:text="@string/play_demo_btn"
-                        android:textColor="@android:color/white"
+                        android:textColor="#F6EFE4"
                         android:textSize="18sp" />
                 </LinearLayout>
             </FrameLayout>
@@ -334,7 +334,7 @@
                             android:fontFamily="sans-serif-black"
                             android:fontFeatureSettings="tnum"
                             android:text="--"
-                            android:textColor="#18191C"
+                            android:textColor="#1E1E1E"
                             android:textSize="24sp" />
                     </FrameLayout>
 
